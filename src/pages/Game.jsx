@@ -844,7 +844,7 @@ export default function Game() {
       tempoDecorrido += 100;
       if (tempoDecorrido >= 1000) {
         clearInterval(intervaloDado);
-        const passosFinais = Math.floor(Math.random() * tamanhoDado) + 47;
+        const passosFinais = Math.floor(Math.random() * tamanhoDado) + 1;
         setTextoDado(`Você tirou ${passosFinais}!`);
         setDadoVisual(prev => ({ ...prev, numero: passosFinais, finalizado: true }));
 
