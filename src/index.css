@@ -1,0 +1,28 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+/* Aplica o fundo, a cor do texto e a fonte para o site inteiro */
+body {
+  background-color: #2e377f;
+  color: #ffffff;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden; /* Evita barra de rolagem horizontal */
+}
+
+/* Deixa os botões mais bonitos por padrão */
+button {
+  font-family: inherit;
+  transition: transform 0.2s;
+}
+
+button:hover {
+  transform: scale(1.05);
+}
