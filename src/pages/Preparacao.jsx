@@ -26,10 +26,10 @@ const AVATARES = [imgAvatar1, imgAvatar2, imgAvatar3, imgAvatar4];
 const ARTES_FASES = [imgFase1, imgFase2, imgFase3, imgFase4];
 
 const TABULEIROS = [
-    { id: 1, nome: "Nível 1 - Acadêmico", tema: "Escola, Faculdade e Cursos", dificuldade: "Fácil", descricao: "Foco em compartilhamento básico de informações e os primeiros passos na vida digital acadêmica." },
-    { id: 2, nome: "Nível 2 - Internet", tema: "Redes Sociais e Compras", dificuldade: "Médio", descricao: "Foco em entretenimento, compras online e armadilhas complexas nas redes sociais e aplicativos." },
-    { id: 3, nome: "Nível 3 - Trabalho", tema: "Ambiente Profissional", dificuldade: "Difícil", descricao: "Foco em responsabilidade corporativa, e-mails falsos, ataques direcionados e segurança no trabalho." },
-    { id: 4, nome: "Nível 4 - O Desafio Final", tema: "O Embate contra CatWare", dificuldade: "Muito Difícil", descricao: "Engloba todos os temas anteriores simultaneamente, exigindo alta complexidade e domínio das mecânicas." }
+    { id: 1, nome: "Nível 1 - Acadêmico", tema: "Autenticação, Backup, Boatos, Celulares e Tablets, Privacidade, Redes Sociais", dificuldade: "Fácil", descricao: "Foco em compartilhamento básico de informações e os primeiros passos na vida digital acadêmica." },
+    { id: 2, nome: "Nível 2 - Internet", tema: "Banco via Internet, Comércio via Internet, Redes, Furto de Celular, Golpes: Não se Deixe Enganar, Golpes: Evite Fraudes", dificuldade: "Médio", descricao: "Foco em entretenimento, compras online e armadilhas complexas nas redes sociais e aplicativos." },
+    { id: 3, nome: "Nível 3 - Trabalho", tema: "Trabalho, Computadores, Códigos Maliciosos, Proteção de Dados, Vazamento de Dados, Golpes: Caiu? Veja o que Fazer", dificuldade: "Difícil", descricao: "Foco em responsabilidade corporativa, e-mails falsos, ataques direcionados e segurança no trabalho." },
+    { id: 4, nome: "Nível 4 - O Desafio Final", tema: "Todos os Temas da Cartilha (Privacidade, Autenticação, Golpes, etc.)", dificuldade: "Muito Difícil", descricao: "Engloba todos os temas anteriores simultaneamente, exigindo alta complexidade e domínio das mecânicas." }
 ];
 
 const ARTES_SECRETAS = [
@@ -243,13 +243,43 @@ export default function Preparacao() {
                     backgroundImage: `linear-gradient(to top, rgba(10, 15, 50, 0.9) 0%, rgba(10, 15, 50, 0.6) 100%), url('${ARTES_FASES[tabuleiroSelecionado]}')`,
                     backgroundSize: 'cover', backgroundPosition: 'center', zIndex: 9999,
                     display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center',
-                    animation: 'fadeInOverlay 0.5s forwards'
+                    animation: 'fadeInOverlay 0.5s forwards',
+                    fontFamily: 'sans-serif'
                 }}>
-                    <h1 style={{ color: '#FFB300', fontSize: '60px', fontStyle: 'italic', marginBottom: '15px', textShadow: '0 0 20px rgba(0,0,0,0.8)' }}>{currentTab.nome}</h1>
-                    <div style={{ backgroundColor: 'rgba(0, 200, 83, 0.2)', border: '2px solid #00C853', padding: '10px 30px', borderRadius: '20px', marginBottom: '40px', boxShadow: '0 0 15px rgba(0,200,83,0.5)' }}>
-                        <h2 style={{ color: '#00C853', fontSize: '28px', textTransform: 'uppercase', margin: 0, textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}>Dificuldade: {currentTab.dificuldade}</h2>
+                    <div style={{
+                        backgroundColor: 'rgba(10, 15, 50, 0.85)',
+                        border: '3px solid #FFB300',
+                        borderRadius: '24px',
+                        padding: '40px 50px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        maxWidth: '800px',
+                        width: '90%',
+                        boxShadow: '0 20px 50px rgba(0,0,0,0.8)',
+                        gap: '20px',
+                        animation: 'scaleUp 0.4s ease-out'
+                    }}>
+                        <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#FFB300', textTransform: 'uppercase', letterSpacing: '2px' }}>
+                            PREPARANDO PARTIDA...
+                        </div>
+                        
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', textAlign: 'center' }}>
+                            <h2 style={{ color: '#fff', fontSize: '32px', margin: 0, fontWeight: 'bold' }}>
+                                <span style={{ color: '#FFB300' }}>Nível:</span> {currentTab.id}
+                            </h2>
+                            <h1 style={{ color: '#fff', fontSize: '42px', margin: 0, fontWeight: '900', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                                {currentTab.nome.split(" - ")[1] || currentTab.nome}
+                            </h1>
+                            <h3 style={{ color: '#fff', fontSize: '24px', margin: 0, fontWeight: 'bold', lineHeight: '1.4' }}>
+                                <span style={{ color: '#FFB300' }}>Tema:</span> {currentTab.tema}
+                            </h3>
+                        </div>
+
+                        <div style={{ backgroundColor: 'rgba(0, 200, 83, 0.15)', border: '2px solid #00C853', padding: '10px 30px', borderRadius: '20px', marginTop: '10px', boxShadow: '0 0 15px rgba(0,200,83,0.3)' }}>
+                            <span style={{ color: '#00C853', fontSize: '20px', fontWeight: 'bold', textTransform: 'uppercase' }}>Dificuldade: {currentTab.dificuldade}</span>
+                        </div>
                     </div>
-                    <p style={{ color: '#fff', fontSize: '24px', maxWidth: '800px', textAlign: 'center', lineHeight: '1.6', textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}>{currentTab.descricao}</p>
                 </div>
             )}
 
@@ -489,7 +519,7 @@ export default function Preparacao() {
                                 Dificuldade: <span style={{ color: currentTab.dificuldade === 'Fácil' ? '#00C853' : currentTab.dificuldade === 'Médio' ? '#FFB300' : '#F44336' }}>{currentTab.dificuldade.toLowerCase()}</span>
                             </div>
                             <div style={{ fontSize: '20px', fontWeight: 'bold', color: '#FFB300', marginTop: '10px', textTransform: 'uppercase', letterSpacing: '1px' }}>
-                                Nível {currentTab.id}
+                                Nível: {currentTab.id}
                             </div>
                             <h1 style={{ fontSize: '32px', margin: '0', color: '#fff', fontWeight: '900', textTransform: 'uppercase', letterSpacing: '1px', textShadow: '0 2px 8px rgba(0,0,0,0.8)' }}>
                                 {currentTab.nome.split(" - ")[1] || currentTab.nome}
@@ -497,9 +527,6 @@ export default function Preparacao() {
                             <h3 style={{ fontSize: '18px', color: '#FFB300', margin: '10px 0 0 0', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                 Tema: {currentTab.tema}
                             </h3>
-                            <p style={{ fontSize: '16px', color: '#ddd', lineHeight: '1.6', margin: '10px 0 0 0', maxWidth: '380px', textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}>
-                                {currentTab.descricao}
-                            </p>
                         </div>
                     </div>
 

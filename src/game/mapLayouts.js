@@ -83,19 +83,19 @@ const gerarMapaDesafioFinal = () => {
 
 export const MAPAS = {
   1: {
-    id: 1, nome: "Nível 1 - Acadêmico", fundoCor: '#2e377f', tamanhoCasa: 110, casas: gerarMapaAcademico(),
+    id: 1, nome: "Nível 1 - Acadêmico", tema: "Autenticação, Backup, Boatos, Celulares e Tablets, Privacidade, Redes Sociais", fundoCor: '#2e377f', tamanhoCasa: 110, casas: gerarMapaAcademico(),
     probabilidades: { facil: 100, medio: 0, dificil: 0 }
   },
   2: {
-    id: 2, nome: "Nível 2 - Internet", fundoCor: '#2e377f', tamanhoCasa: 100, casas: gerarMapaInternetSnake(),
+    id: 2, nome: "Nível 2 - Internet", tema: "Banco via Internet, Comércio via Internet, Redes, Furto de Celular, Golpes: Não se Deixe Enganar, Golpes: Evite Fraudes", fundoCor: '#2e377f', tamanhoCasa: 100, casas: gerarMapaInternetSnake(),
     probabilidades: { facil: 40, medio: 60, dificil: 0 }
   },
   3: {
-    id: 3, nome: "Nível 3 - Trabalho", fundoCor: '#2e377f', tamanhoCasa: 100, casas: gerarMapaTrabalhoOndas(),
+    id: 3, nome: "Nível 3 - Trabalho", tema: "Trabalho, Computadores, Códigos Maliciosos, Proteção de Dados, Vazamento de Dados, Golpes: Caiu? Veja o que Fazer", fundoCor: '#2e377f', tamanhoCasa: 100, casas: gerarMapaTrabalhoOndas(),
     probabilidades: { facil: 0, medio: 50, dificil: 50 }
   },
   4: {
-    id: 4, nome: "Nível 4 - O Desafio Final", fundoCor: '#2e377f', tamanhoCasa: 100, casas: gerarMapaDesafioFinal(),
+    id: 4, nome: "Nível 4 - O Desafio Final", tema: "Todos os Temas da Cartilha (Privacidade, Autenticação, Golpes, etc.)", fundoCor: '#2e377f', tamanhoCasa: 100, casas: gerarMapaDesafioFinal(),
     probabilidades: { facil: 0, medio: 25, dificil: 75 }
   }
 };

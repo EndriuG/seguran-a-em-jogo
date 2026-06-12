@@ -185,6 +185,26 @@ export default function Home() {
         onSkip={handleSkipIntro}
         showSkipButton={hasPlayedBefore}
       />
+
+      {/* Rodapé discreto com informações do desenvolvedor */}
+      <div style={{
+        position: 'absolute',
+        bottom: '2%',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        zIndex: 10,
+        textAlign: 'center',
+        opacity: 0.5,
+        fontSize: '13px',
+        color: 'rgba(255, 255, 255, 0.6)',
+        pointerEvents: 'none',
+        lineHeight: '1.4',
+        fontFamily: 'sans-serif',
+        letterSpacing: '0.5px'
+      }}>
+        <div style={{ textTransform: 'uppercase', fontSize: '11px', fontWeight: 'bold', letterSpacing: '1.5px', marginBottom: '2px' }}>Jogo ainda em desenvolvimento</div>
+        <div style={{ fontWeight: '500' }}>Endriu Rodrigues Grefe dos Santos</div>
+      </div>
     </div>
   );
 }

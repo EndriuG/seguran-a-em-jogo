@@ -1366,12 +1366,39 @@ export default function Game() {
           backgroundImage: `linear-gradient(to top, rgba(10, 15, 50, 0.9) 0%, rgba(10, 15, 50, 0.6) 100%), url('${ARTES_FASES[tabuleiroId - 1]}')`,
           backgroundSize: 'cover', backgroundPosition: 'center',
           zIndex: 9999, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center',
-          animation: 'fadeOutOverlay 1.5s forwards', animationDelay: '0.5s'
+          animation: 'fadeOutOverlay 1.5s forwards', animationDelay: '0.5s',
+          fontFamily: 'sans-serif'
         }}>
           <style>{`@keyframes fadeOutOverlay { 0% { opacity: 1; } 100% { opacity: 0; pointer-events: none; } }`}</style>
-          <h1 style={{ color: '#FFB300', fontSize: '60px', fontStyle: 'italic', marginBottom: '15px', textShadow: '0 0 20px rgba(0,0,0,0.8)' }}>{MAPAS[tabuleiroId].nome}</h1>
-          <div style={{ backgroundColor: 'rgba(0, 200, 83, 0.2)', border: '2px solid #00C853', padding: '10px 30px', borderRadius: '20px', marginBottom: '40px', boxShadow: '0 0 15px rgba(0,200,83,0.5)' }}>
-            <h2 style={{ color: '#00C853', fontSize: '28px', textTransform: 'uppercase', margin: 0, textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}>INICIANDO PARTIDA...</h2>
+          
+          <div style={{
+            backgroundColor: 'rgba(10, 15, 50, 0.85)',
+            border: '3px solid #00C853',
+            borderRadius: '24px',
+            padding: '40px 50px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            maxWidth: '800px',
+            width: '90%',
+            boxShadow: '0 20px 50px rgba(0,0,0,0.8)',
+            gap: '20px'
+          }}>
+            <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#00C853', textTransform: 'uppercase', letterSpacing: '2px' }}>
+              INICIANDO PARTIDA...
+            </div>
+            
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', textAlign: 'center' }}>
+              <h2 style={{ color: '#fff', fontSize: '32px', margin: 0, fontWeight: 'bold' }}>
+                <span style={{ color: '#00C853' }}>Nível:</span> {tabuleiroId}
+              </h2>
+              <h1 style={{ color: '#fff', fontSize: '42px', margin: 0, fontWeight: '900', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                {tabuleiroNomeCompleto.split(" - ")[1] || tabuleiroNomeCompleto}
+              </h1>
+              <h3 style={{ color: '#fff', fontSize: '24px', margin: 0, fontWeight: 'bold', lineHeight: '1.4' }}>
+                <span style={{ color: '#00C853' }}>Tema:</span> {MAPAS[tabuleiroId]?.tema}
+              </h3>
+            </div>
           </div>
         </div>
       )}
