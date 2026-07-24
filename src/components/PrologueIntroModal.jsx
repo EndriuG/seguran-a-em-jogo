@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import imgLogo from '../assets/logo.png';
 import imgCody from '../assets/cody.png';
 import imgCatware from '../assets/catware.png';
+import { renderTextWithTooltips } from '../game/glossary';
 
 // Eagerly import all assets in the assets folder to allow dynamic expressions loading without compile errors
 const ASSETS = import.meta.glob('../assets/*', { eager: true });
@@ -47,119 +47,35 @@ const getCatwareImg = (expression) => {
   return ASSETS[path] ? ASSETS[path].default : imgCatware;
 };
 
+// Roteiro do prólogo — formato padronizado com StoryIntroModal:
+// Se o personagem tem chave em 'reacoes', ele está visível. Sem chave = não aparece na cena.
 const SCRIPT_PROLOGO = [
-  {
-    visible: ['cody'], speaker: 'cody', expressions: { cody: 'feliz' },
-    texto: "Olá! Que incrível ver você por aqui! Eu sou o Cody, o seu Mentor digital."
-  },
-  {
-    visible: ['cody'], speaker: 'cody', expressions: { cody: 'feliz' },
-    texto: "Fico muito feliz que você tenha decidido embarcar nessa jornada."
-  },
-  {
-    visible: ['cody'], speaker: 'cody', expressions: { cody: 'feliz' },
-    texto: "Aprender sobre segurança na internet nunca foi tão importante."
-  },
-  {
-    visible: ['cody'], speaker: 'cody', expressions: { cody: 'feliz' },
-    texto: "E ter você nesse time faz toda a diferença!"
-  },
-  {
-    fase: 'cadastro', visible: ['jogador', 'cody'], speaker: 'cody', expressions: { cody: 'neutro', jogador: 'neutro' },
-    texto: "Mas antes de começarmos a nossa exploração, eu preciso saber quem é você!"
-  },
-  {
-    fase: 'cadastro', visible: ['jogador', 'cody'], speaker: 'cody', expressions: { cody: 'neutro', jogador: 'neutro' },
-    texto: "Por favor, digite o seu nome e escolha um avatar para te representar."
-  },
-  {
-    visible: ['jogador', 'cody'], speaker: 'cody', expressions: { cody: 'feliz', jogador: 'feliz' },
-    texto: (nome) => `Excelente escolha, ${nome}!`
-  },
-  {
-    visible: ['jogador', 'cody'], speaker: 'cody', expressions: { cody: 'neutro', jogador: 'feliz' },
-    texto: "A internet é um lugar maravilhoso, cheio de oportunidades e diversão."
-  },
-  {
-    visible: ['jogador', 'cody'], speaker: 'cody', expressions: { cody: 'triste', jogador: 'neutro' },
-    texto: "Mas ultimamente, os perigos virtuais cresceram de forma alarmante."
-  },
-  {
-    visible: ['jogador', 'cody'], speaker: 'cody', expressions: { cody: 'triste', jogador: 'neutro' },
-    texto: "Vazamento de dados, links falsos, invasões..."
-  },
-  {
-    visible: ['jogador', 'cody'], speaker: 'cody', expressions: { cody: 'neutro', jogador: 'neutro' },
-    texto: "É fundamental aprendermos a nos proteger e identificar golpes."
-  },
-  {
-    visible: ['jogador', 'catware', 'cody'], speaker: 'catware', expressions: { catware: 'feliz', cody: 'triste', jogador: 'triste' },
-    texto: "Hahaha! 'Identificar o que é golpe'? Conta outra, cachorrinho!"
-  },
-  {
-    visible: ['jogador', 'catware', 'cody'], speaker: 'catware', expressions: { catware: 'feliz', cody: 'triste', jogador: 'triste' },
-    texto: "A internet é o meu território, e eu sou o dono das regras!"
-  },
-  {
-    visible: ['jogador', 'catware', 'cody'], speaker: 'cody', expressions: { cody: 'triste', catware: 'neutro', jogador: 'triste' },
-    texto: (nome) => `Ah, não... lá vem ele. ${nome}, esse é o CatWare.`
-  },
-  {
-    visible: ['jogador', 'catware', 'cody'], speaker: 'catware', expressions: { catware: 'feliz', cody: 'triste', jogador: 'triste' },
-    texto: "O único e incomparável! Muito prazer... ou não!"
-  },
-  {
-    visible: ['jogador', 'catware', 'cody'], speaker: 'catware', expressions: { catware: 'neutro', cody: 'triste', jogador: 'triste' },
-    texto: "Eu sou a personificação de todas as ameaças que vocês tanto temem."
-  },
-  {
-    visible: ['jogador', 'catware', 'cody'], speaker: 'catware', expressions: { catware: 'feliz', cody: 'triste', jogador: 'triste' },
-    texto: "Phishing, roubo de senhas, engenharia social? Fui eu!"
-  },
-  {
-    visible: ['jogador', 'catware', 'cody'], speaker: 'catware', expressions: { catware: 'feliz', cody: 'triste', jogador: 'triste' },
-    texto: "Boa sorte tentando chegar ao final. Eu vou sabotar cada passo seu!"
-  },
-  {
-    visible: ['jogador', 'catware', 'cody'], speaker: 'cody', expressions: { cody: 'feliz', catware: 'triste', jogador: 'triste' },
-    texto: "Nós não temos medo de você, CatWare. Nós estamos preparados!"
-  },
-  {
-    visible: ['jogador', 'catware', 'cody'], speaker: 'catware', expressions: { catware: 'feliz', cody: 'triste', jogador: 'triste' },
-    texto: "Veremos, Cody. Veremos... A brincadeira mal começou! Hahaha!"
-  },
-  {
-    visible: ['jogador', 'cody'], speaker: 'cody', expressions: { cody: 'triste', jogador: 'neutro' },
-    texto: "Ufa... Ele adora fazer uma cena."
-  },
-  {
-    visible: ['jogador', 'cody'], speaker: 'cody', expressions: { cody: 'neutro', jogador: 'neutro' },
-    texto: "Olha, eu sei que o CatWare vai fazer de tudo para dificultar nossa vida."
-  },
-  {
-    visible: ['jogador', 'cody'], speaker: 'cody', expressions: { cody: 'feliz', jogador: 'feliz' },
-    texto: "Mas, com ele por perto, nós vamos poder testar seus conhecimentos!"
-  },
-  {
-    visible: ['jogador', 'cody'], speaker: 'cody', expressions: { cody: 'feliz', jogador: 'feliz' },
-    texto: "Cada golpe que ele tentar será uma lição aprendida na prática."
-  },
-  {
-    visible: ['jogador', 'cody'], speaker: 'cody', expressions: { cody: 'feliz', jogador: 'feliz' },
-    texto: "E não se preocupe, eu estarei ao seu lado para te ajudar a desviar das ameaças."
-  },
-  {
-    visible: ['jogador', 'cody'], speaker: 'cody', expressions: { cody: 'feliz', jogador: 'feliz' },
-    texto: "Prepare-se para rolar os dados, administrar sua vida digital..."
-  },
-  {
-    visible: ['jogador', 'cody'], speaker: 'cody', expressions: { cody: 'feliz', jogador: 'feliz' },
-    texto: "E provar que ninguém consegue te enganar na web."
-  },
-  {
-    visible: ['jogador', 'cody'], speaker: 'cody', expressions: { cody: 'feliz', jogador: 'feliz' },
-    texto: "Então, respire fundo... Quero que você seja bem-vindo(a) ao Segurança em Jogo!"
-  }
+  { speaker: 'cody', texto: "Olá! Que incrível ver você por aqui! Eu sou o Cody, o seu Mentor digital.", reacoes: { cody: 'feliz' } },
+  { speaker: 'cody', texto: "Fico muito feliz que você tenha decidido embarcar nessa jornada. Aprender sobre segurança na internet nunca foi tão importante.", reacoes: { cody: 'feliz' } },
+  //CADASTRO
+  { fase: 'cadastro', speaker: 'cody', texto: "Mas antes de começarmos a nossa exploração, eu preciso saber quem é você!", reacoes: { cody: 'neutro', jogador: 'neutro' } },
+  { speaker: 'cody', texto: (nome) => `Prazer em te conhecer ${nome}!`, reacoes: { cody: 'feliz', jogador: 'feliz' } },
+  { speaker: 'cody', texto: "A internet é um lugar maravilhoso, cheio de oportunidades e diversão. Mas ultimamente, os perigos virtuais cresceram de forma alarmante.", reacoes: { cody: 'neutro', jogador: 'feliz' } },
+  { speaker: 'cody', texto: "Pessoas perdendo contas, golpes digitais, roubos de informações... É fundamental aprendermos a nos proteger e identificar esses perigos e-...", reacoes: { cody: 'triste', jogador: 'neutro' } },
+  // Entrada do CatWare (glitch)
+  { speaker: 'catware', glitch: true, texto: "Hahaha! 'Identificar o que é golpe'? Conta outra, cachorrinho!", reacoes: { catware: 'feliz', cody: 'triste', jogador: 'triste' } },
+  { speaker: 'catware', texto: "A internet é o meu território, e eu sou o dono das regras!", reacoes: { catware: 'feliz', cody: 'triste', jogador: 'triste' } },
+  { speaker: 'cody', texto: (nome) => `Ah, não... lá vem ele. ${nome}, esse é o CatWare.`, reacoes: { cody: 'triste', catware: 'neutro', jogador: 'triste' } },
+  { speaker: 'catware', texto: "O único e incomparável! Muito prazer... ou não!", reacoes: { catware: 'feliz', cody: 'triste', jogador: 'triste' } },
+  { speaker: 'catware', texto: "Eu sou a personificação de todas as ameaças que vocês tanto temem.", reacoes: { catware: 'neutro', cody: 'triste', jogador: 'triste' } },
+  { speaker: 'catware', texto: "Phishing, roubo de senhas, engenharia social? Fui eu!", reacoes: { catware: 'feliz', cody: 'triste', jogador: 'triste' } },
+  { speaker: 'catware', texto: "Boa sorte tentando chegar ao final. Eu vou sabotar cada passo seu!", reacoes: { catware: 'feliz', cody: 'triste', jogador: 'triste' } },
+  { speaker: 'cody', texto: "Nós não temos medo de você, CatWare. Nós estamos preparados!", reacoes: { cody: 'feliz', catware: 'triste', jogador: 'triste' } },
+  { speaker: 'catware', texto: "Veremos, Cody. Veremos... A brincadeira mal começou! Hahaha!", reacoes: { catware: 'feliz', cody: 'triste', jogador: 'triste' } },
+  // CatWare sai de cena
+  { speaker: 'cody', texto: "Ufa... Ele adora fazer uma cena.", reacoes: { cody: 'triste', jogador: 'neutro' } },
+  { speaker: 'cody', texto: "Olha, eu sei que o CatWare vai fazer de tudo para dificultar nossa vida.", reacoes: { cody: 'neutro', jogador: 'neutro' } },
+  { speaker: 'cody', texto: "Mas, com ele por perto, nós vamos poder testar seus conhecimentos!", reacoes: { cody: 'feliz', jogador: 'feliz' } },
+  { speaker: 'cody', texto: "Cada golpe que ele tentar será uma lição aprendida na prática.", reacoes: { cody: 'feliz', jogador: 'feliz' } },
+  { speaker: 'cody', texto: "E não se preocupe, eu estarei ao seu lado para te ajudar a desviar das ameaças.", reacoes: { cody: 'feliz', jogador: 'feliz' } },
+  { speaker: 'cody', texto: "Prepare-se para rolar os dados, administrar sua vida digital...", reacoes: { cody: 'feliz', jogador: 'feliz' } },
+  { speaker: 'cody', texto: "E provar que ninguém consegue te enganar na web.", reacoes: { cody: 'feliz', jogador: 'feliz' } },
+  { speaker: 'cody', texto: "Então, respire fundo... Quero que você seja bem-vindo(a) ao Segurança em Jogo!", reacoes: { cody: 'feliz', jogador: 'feliz' } }
 ];
 
 export default function PrologueIntroModal({ isOpen, onComplete, onSkip, showSkipButton }) {
@@ -195,8 +111,8 @@ export default function PrologueIntroModal({ isOpen, onComplete, onSkip, showSki
     let index = 0;
 
     let shakeTimer = null;
-    // Se for a entrada de CatWare (fase de embate)
-    if (step.visible.includes('catware') && stepIndex === SCRIPT_PROLOGO.findIndex(s => s.visible.includes('catware'))) {
+    // Ativa glitch se o step marca glitch: true (entrada do CatWare)
+    if (step.glitch) {
       setShakeScreen(true);
       setIsGlitching(true);
       shakeTimer = setTimeout(() => {
@@ -226,18 +142,15 @@ export default function PrologueIntroModal({ isOpen, onComplete, onSkip, showSki
   if (!isOpen) return null;
 
   const currentStep = SCRIPT_PROLOGO[stepIndex] || SCRIPT_PROLOGO[SCRIPT_PROLOGO.length - 1];
+  const reacoes = currentStep.reacoes || {};
   const isCodyFala = currentStep.speaker === 'cody';
   const isCatwareFala = currentStep.speaker === 'catware';
 
+  // Visibilidade derivada de reacoes: se tem chave, está visível
   const showForm = currentStep.fase === 'cadastro';
-  const showPlayer = currentStep.visible.includes('jogador');
-  const showCatware = currentStep.visible.includes('catware');
-  const showCody = currentStep.visible.includes('cody');
-
-  const getPlayerExpression = () => {
-    if (!currentStep.expressions || !currentStep.expressions.jogador) return 'neutro';
-    return currentStep.expressions.jogador;
-  };
+  const showPlayer = 'jogador' in reacoes;
+  const showCatware = 'catware' in reacoes;
+  const showCody = 'cody' in reacoes;
 
   const handleNextStep = () => {
     if (stepIndex >= SCRIPT_PROLOGO.length) return;
@@ -292,11 +205,6 @@ export default function PrologueIntroModal({ isOpen, onComplete, onSkip, showSki
           50% { transform: translateY(-8px); }
           100% { transform: translateY(0px); }
         }
-        @keyframes floatSpeakerActive {
-          0% { transform: translateY(0px) scale(1.1); }
-          50% { transform: translateY(-15px) scale(1.1); }
-          100% { transform: translateY(0px) scale(1.1); }
-        }
         @keyframes glitchFlash {
           0% { background-color: rgba(244, 67, 54, 0); }
           25% { background-color: rgba(244, 67, 54, 0.25); }
@@ -321,35 +229,17 @@ export default function PrologueIntroModal({ isOpen, onComplete, onSkip, showSki
           0% { opacity: 0.3; }
           100% { opacity: 1; }
         }
-        @keyframes scaleSplashLogo {
-          0% { transform: scale(0.7); opacity: 0; filter: drop-shadow(0 0 0 rgba(255,179,0,0)); }
-          40% { transform: scale(1.15); opacity: 1; filter: drop-shadow(0 0 35px rgba(255,179,0,0.8)); }
-          100% { transform: scale(1); opacity: 1; filter: drop-shadow(0 0 20px rgba(255,179,0,0.5)); }
-        }
         @keyframes fadeInScale {
           from { opacity: 0; transform: scale(0.85); }
           to { opacity: 1; transform: scale(1); }
         }
-        .shake-effect {
-          animation: shake 0.5s infinite;
-        }
-        .glitch-overlay {
-          animation: glitchFlash 0.5s ease-out forwards;
-        }
-        .speaker-floating {
-          animation: floatSpeaker 4s infinite ease-in-out;
-        }
-        .speaker-floating-active {
-          animation: floatSpeakerActive 3s infinite ease-in-out;
-        }
-        .pulse-continue {
-          animation: pulseText 0.8s infinite alternate;
-        }
+        .shake-effect { animation: shake 0.5s infinite; }
+        .glitch-overlay { animation: glitchFlash 0.5s ease-out forwards; }
+        .speaker-floating { animation: floatSpeaker 4s infinite ease-in-out; }
+        .pulse-continue { animation: pulseText 0.8s infinite alternate; }
         .speaker-entry {
           animation: fadeInScale 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
+          display: flex; flex-direction: column; align-items: center;
         }
       `}</style>
 
@@ -390,32 +280,23 @@ export default function PrologueIntroModal({ isOpen, onComplete, onSkip, showSki
         </button>
       )}
 
-      {/* ================= PALCO DOS PERSONAGENS (CONTAINER HORIZONTAL ÚNICO) ================= */}
+      {/* ================= PALCO DOS PERSONAGENS ================= */}
       <div style={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        gap: '60px',
-        width: '100%',
-        maxWidth: '1200px',
-        height: '510px',
-        position: 'relative',
-        zIndex: 10
+        display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '60px',
+        width: '100%', maxWidth: '1200px', height: '510px', position: 'relative', zIndex: 10
       }}>
 
-        {/* 1. JOGADOR (Na esquerda) */}
+        {/* JOGADOR (Esquerda) */}
         {showPlayer && (
           <div className="speaker-entry">
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }} className="speaker-floating">
-              <div
-                style={{
-                  width: '280px', height: '280px', borderRadius: '50%', border: '8px solid #00C853',
-                  backgroundColor: '#fff', overflow: 'hidden',
-                  transform: 'scale(0.9)', opacity: 0.85, transition: 'all 0.3s ease'
-                }}
-              >
+              <div style={{
+                width: '280px', height: '280px', borderRadius: '50%', border: '8px solid #00C853',
+                backgroundColor: '#fff', overflow: 'hidden',
+                transform: 'scale(0.9)', opacity: 0.85, transition: 'all 0.3s ease'
+              }}>
                 <img
-                  src={avatarInput !== null ? AVATARES_EXPRESSOES[avatarInput][getPlayerExpression()] : AVATARES_EXPRESSOES[0][getPlayerExpression()]}
+                  src={avatarInput !== null ? AVATARES_EXPRESSOES[avatarInput][reacoes.jogador || 'neutro'] : AVATARES_EXPRESSOES[0][reacoes.jogador || 'neutro']}
                   alt="Jogador"
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
@@ -432,7 +313,7 @@ export default function PrologueIntroModal({ isOpen, onComplete, onSkip, showSki
           </div>
         )}
 
-        {/* 2. CARD DE CADASTRO (Fase: cadastro) */}
+        {/* CARD DE CADASTRO (Fase: cadastro) */}
         {showForm && (
           <div className="speaker-entry" style={{ zIndex: 11 }}>
             <div style={{
@@ -444,7 +325,7 @@ export default function PrologueIntroModal({ isOpen, onComplete, onSkip, showSki
               <h2 style={{ fontSize: '24px', color: '#00C853', margin: '0 0 20px 0', textAlign: 'center', textTransform: 'uppercase', fontWeight: 'bold' }}>Identificação</h2>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '20px' }}>
-                <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#aaa', textTransform: 'uppercase' }}>SEU NOME DE AVENTUREIRO:</label>
+                <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#aaa', textTransform: 'uppercase' }}>NOME DO JOGADOR:</label>
                 <input
                   type="text"
                   value={nomeInput}
@@ -506,38 +387,17 @@ export default function PrologueIntroModal({ isOpen, onComplete, onSkip, showSki
           </div>
         )}
 
-        {/* 3. LOGO DO JOGO (Aparece no meio da tela no diálogo final) */}
-        {stepIndex === SCRIPT_PROLOGO.length - 1 && (
-          <div className="speaker-entry" style={{ zIndex: 12 }}>
-            <img
-              src={imgLogo}
-              alt="Segurança em Jogo"
-              style={{
-                width: '450px',
-                maxWidth: '90%',
-                animation: 'scaleSplashLogo 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards',
-                transition: 'all 0.3s ease'
-              }}
-            />
-          </div>
-        )}
-
-        {/* 4. CATWARE (No centro, quando visível e não for o diálogo final) */}
-        {showCatware && stepIndex !== SCRIPT_PROLOGO.length - 1 && (
+        {/* CATWARE (Centro, quando visível) */}
+        {showCatware && (
           <div className="speaker-entry">
-            <div
-              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}
-              className="speaker-floating"
-            >
-              <div
-                style={{
-                  width: '280px', height: '280px', borderRadius: '50%', border: '8px solid #F44336',
-                  backgroundColor: '#3b0000', overflow: 'hidden',
-                  transform: 'scale(0.9)', opacity: isCatwareFala ? 1 : 0.6, transition: 'all 0.3s ease'
-                }}
-              >
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }} className="speaker-floating">
+              <div style={{
+                width: '280px', height: '280px', borderRadius: '50%', border: '8px solid #F44336',
+                backgroundColor: '#3b0000', overflow: 'hidden',
+                transform: 'scale(0.9)', opacity: isCatwareFala ? 1 : 0.6, transition: 'all 0.3s ease'
+              }}>
                 <img
-                  src={getCatwareImg(currentStep.expressions ? currentStep.expressions.catware : 'neutro')}
+                  src={getCatwareImg(reacoes.catware || 'neutro')}
                   alt="CatWare"
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
@@ -554,22 +414,17 @@ export default function PrologueIntroModal({ isOpen, onComplete, onSkip, showSki
           </div>
         )}
 
-        {/* 5. CODY (Na direita) */}
+        {/* CODY (Direita) */}
         {showCody && (
           <div className="speaker-entry">
-            <div
-              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}
-              className="speaker-floating"
-            >
-              <div
-                style={{
-                  width: '280px', height: '280px', borderRadius: '50%', border: '8px solid #00A8FF',
-                  backgroundColor: '#1a1f4d', overflow: 'hidden',
-                  transform: 'scale(0.9)', opacity: isCodyFala ? 1 : 0.6, transition: 'all 0.3s ease'
-                }}
-              >
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }} className="speaker-floating">
+              <div style={{
+                width: '280px', height: '280px', borderRadius: '50%', border: '8px solid #00A8FF',
+                backgroundColor: '#1a1f4d', overflow: 'hidden',
+                transform: 'scale(0.9)', opacity: isCodyFala ? 1 : 0.6, transition: 'all 0.3s ease'
+              }}>
                 <img
-                  src={getCodyImg(currentStep.expressions ? currentStep.expressions.cody : 'neutro')}
+                  src={getCodyImg(reacoes.cody || 'neutro')}
                   alt="Cody"
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
@@ -607,7 +462,7 @@ export default function PrologueIntroModal({ isOpen, onComplete, onSkip, showSki
 
         <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, justifyContent: 'center' }}>
           <p style={{ fontSize: '28px', lineHeight: '1.5', color: '#fff', margin: 0, fontFamily: 'sans-serif', minHeight: '80px' }}>
-            "{textoDigitado}"
+            "{renderTextWithTooltips(textoDigitado)}"
           </p>
         </div>
 

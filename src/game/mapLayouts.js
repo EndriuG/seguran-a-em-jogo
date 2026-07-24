@@ -1,6 +1,6 @@
 const gerarMapaAcademico = () => {
   const layout = [
-    'inicio', 'branco', 'verde', 'branco', 'laranja', 'branco', 'branco', 'vermelho', 'branco', 'branco',
+    'inicio', 'vermelho', 'vermelho', 'vermelho', 'vermelho', 'vermelho', 'vermelho', 'laranja', 'branco', 'branco',
     'verde', 'branco', 'branco', 'vermelho', 'laranja', 'branco', 'verde', 'branco', 'vermelho', 'laranja', 'branco',
     'branco', 'vermelho', 'branco', 'verde', 'vermelho', 'laranja', 'vermelho', 'branco', 'laranja', 'vermelho', 'fim'
   ];
@@ -83,19 +83,27 @@ const gerarMapaDesafioFinal = () => {
 
 export const MAPAS = {
   1: {
-    id: 1, nome: "Nível 1 - Acadêmico", tema: "Autenticação, Backup, Boatos, Celulares e Tablets, Privacidade, Redes Sociais", fundoCor: '#2e377f', tamanhoCasa: 110, casas: gerarMapaAcademico(),
-    probabilidades: { facil: 100, medio: 0, dificil: 0 }
+    id: 1, nome: "Nível 1 - Acadêmico", tema: "Acadêmico e Internet", fundoCor: '#2e377f', tamanhoCasa: 110, casas: gerarMapaAcademico(),
+    categoriasProb: { academico: 80, internet: 20, trabalho: 0 },
+    dificuldadesProb: { facil: 65, medio: 35, dificil: 0 },
+    botWinChance: 35
   },
   2: {
-    id: 2, nome: "Nível 2 - Internet", tema: "Banco via Internet, Comércio via Internet, Redes, Furto de Celular, Golpes: Não se Deixe Enganar, Golpes: Evite Fraudes", fundoCor: '#2e377f', tamanhoCasa: 100, casas: gerarMapaInternetSnake(),
-    probabilidades: { facil: 40, medio: 60, dificil: 0 }
+    id: 2, nome: "Nível 2 - Internet", tema: "Internet, Acadêmico e Trabalho", fundoCor: '#2e377f', tamanhoCasa: 100, casas: gerarMapaInternetSnake(),
+    categoriasProb: { academico: 20, internet: 70, trabalho: 10 },
+    dificuldadesProb: { facil: 30, medio: 60, dificil: 10 },
+    botWinChance: 45
   },
   3: {
-    id: 3, nome: "Nível 3 - Trabalho", tema: "Trabalho, Computadores, Códigos Maliciosos, Proteção de Dados, Vazamento de Dados, Golpes: Caiu? Veja o que Fazer", fundoCor: '#2e377f', tamanhoCasa: 100, casas: gerarMapaTrabalhoOndas(),
-    probabilidades: { facil: 0, medio: 50, dificil: 50 }
+    id: 3, nome: "Nível 3 - Trabalho", tema: "Trabalho e Internet", fundoCor: '#2e377f', tamanhoCasa: 100, casas: gerarMapaTrabalhoOndas(),
+    categoriasProb: { academico: 0, internet: 20, trabalho: 80 },
+    dificuldadesProb: { facil: 20, medio: 50, dificil: 30 },
+    botWinChance: 60
   },
   4: {
-    id: 4, nome: "Nível 4 - O Desafio Final", tema: "Todos os Temas da Cartilha (Privacidade, Autenticação, Golpes, etc.)", fundoCor: '#2e377f', tamanhoCasa: 100, casas: gerarMapaDesafioFinal(),
-    probabilidades: { facil: 0, medio: 25, dificil: 75 }
+    id: 4, nome: "Nível 4 - O Desafio Final", tema: "Internet, Acadêmico e Trabalho", fundoCor: '#2e377f', tamanhoCasa: 100, casas: gerarMapaDesafioFinal(),
+    categoriasProb: { academico: 30, internet: 40, trabalho: 30 },
+    dificuldadesProb: { facil: 10, medio: 50, dificil: 40 },
+    botWinChance: 75
   }
 };

@@ -126,8 +126,23 @@ export default function RegrasModal({ isOpen, onClose, tabuleiroId }) {
                 .regras-body {
                     padding: 40px 60px;
                     flex: 1;
-                    overflow: hidden; /* Totalmente distribuído, sem barras de rolagem */
+                    overflow-y: auto;
                     color: #e0e6ff;
+                }
+                /* Scrollbar Customizada Premium */
+                .regras-body::-webkit-scrollbar {
+                    width: 8px;
+                }
+                .regras-body::-webkit-scrollbar-track {
+                    background: rgba(10, 12, 38, 0.3);
+                    border-radius: 4px;
+                }
+                .regras-body::-webkit-scrollbar-thumb {
+                    background: #3d49a1;
+                    border-radius: 4px;
+                }
+                .regras-body::-webkit-scrollbar-thumb:hover {
+                    background: #FFB300;
                 }
                 .regras-footer {
                     padding: 25px 40px;
@@ -325,41 +340,55 @@ export default function RegrasModal({ isOpen, onClose, tabuleiroId }) {
                         <div className="regras-secao">
                             <div className="regras-grid-colunas">
                                 {/* Coluna Esquerda: Objetivo & As Casas */}
-                                <div className="regras-coluna" style={{ flex: 1.15 }}>
-                                    <div className="regras-box" style={{ flex: 0 }}>
-                                        <h3 style={{ color: '#FFB300' }}>🎯 O Objetivo</h3>
-                                        <p>
+                                <div className="regras-coluna" style={{ flex: 1.2 }}>
+                                    <div className="regras-box" style={{ flex: 0, background: 'rgba(255, 179, 0, 0.02)', border: '1px solid rgba(255, 179, 0, 0.1)' }}>
+                                        <h3 style={{ color: '#FFB300', margin: 0, fontSize: '22px' }}>🎯 O Objetivo</h3>
+                                        <p style={{ marginTop: '10px' }}>
                                             Seu objetivo principal é navegar pela internet com segurança e ser o primeiro a <strong>chegar ao final do tabuleiro</strong>. Para avançar, você jogará dados, enfrentará os desafios das casas e vencerá minigames.
                                         </p>
                                     </div>
                                     
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                                        <h4 style={{ color: '#00C853', margin: '0 0 5px 0', fontSize: '18px', textTransform: 'uppercase', fontWeight: 'bold' }}>As Casas do Tabuleiro</h4>
-                                        <div className="casa-item-mini" style={{ borderLeftColor: '#00C853' }}>
-                                            <span style={{ fontSize: '24px' }}>🟢</span>
-                                            <div><strong style={{ color: '#00C853' }}>Casas Verdes (Boas Práticas):</strong> Representam atitudes digitais seguras (ex: usar senhas fortes). Elas fazem você <strong>avançar</strong>.</div>
-                                        </div>
-                                        <div className="casa-item-mini" style={{ borderLeftColor: '#F44336' }}>
-                                            <span style={{ fontSize: '24px' }}>🔴</span>
-                                            <div><strong style={{ color: '#F44336' }}>Casas Vermelhas (Práticas Ruins):</strong> Representam descuidos digitais (ex: senhas fracas). Elas fazem você <strong>voltar</strong> casas.</div>
-                                        </div>
-                                        <div className="casa-item-mini" style={{ borderLeftColor: '#FFB300' }}>
-                                            <span style={{ fontSize: '24px' }}>🟠</span>
-                                            <div><strong style={{ color: '#FFB300' }}>Casas Laranjas (Minigames):</strong> Desafios de Quiz, Memória ou Verdadeiro/Falso. Vencer garante recompensas.</div>
-                                        </div>
-                                        <div className="casa-item-mini" style={{ borderLeftColor: '#aaa' }}>
-                                            <span style={{ fontSize: '24px' }}>⚪</span>
-                                            <div><strong style={{ color: '#aaa' }}>Casas Brancas (Neutras):</strong> Casas normais de passagem.</div>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                        <h4 style={{ color: '#00A8FF', margin: '10px 0 5px 0', fontSize: '18px', textTransform: 'uppercase', fontWeight: 'bold', letterSpacing: '0.5px' }}>As Casas do Tabuleiro</h4>
+                                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
+                                            <div className="casa-item-mini" style={{ borderLeft: '6px solid #00C853', background: 'rgba(0, 200, 83, 0.04)', borderRadius: '12px', padding: '15px' }}>
+                                                <span style={{ fontSize: '24px' }}>🟢</span>
+                                                <div>
+                                                    <strong style={{ color: '#00C853', display: 'block', marginBottom: '2px' }}>Casas Verdes (Boas Práticas)</strong>
+                                                    Representam atitudes digitais seguras (ex: usar senhas fortes). Elas fazem você <strong>avançar</strong>.
+                                                </div>
+                                            </div>
+                                            <div className="casa-item-mini" style={{ borderLeft: '6px solid #F44336', background: 'rgba(244, 67, 54, 0.04)', borderRadius: '12px', padding: '15px' }}>
+                                                <span style={{ fontSize: '24px' }}>🔴</span>
+                                                <div>
+                                                    <strong style={{ color: '#F44336', display: 'block', marginBottom: '2px' }}>Casas Vermelhas (Práticas Ruins)</strong>
+                                                    Representam descuidos digitais (ex: senhas fracas). Elas fazem você <strong>voltar</strong> casas.
+                                                </div>
+                                            </div>
+                                            <div className="casa-item-mini" style={{ borderLeft: '6px solid #FFB300', background: 'rgba(255, 179, 0, 0.04)', borderRadius: '12px', padding: '15px' }}>
+                                                <span style={{ fontSize: '24px' }}>🟠</span>
+                                                <div>
+                                                    <strong style={{ color: '#FFB300', display: 'block', marginBottom: '2px' }}>Casas Laranjas (Minigames)</strong>
+                                                    Desafios de Quiz, Memória ou Verdadeiro/Falso. Vencer garante recompensas.
+                                                </div>
+                                            </div>
+                                            <div className="casa-item-mini" style={{ borderLeft: '6px solid #aaa', background: 'rgba(255, 255, 255, 0.04)', borderRadius: '12px', padding: '15px' }}>
+                                                <span style={{ fontSize: '24px' }}>⚪</span>
+                                                <div>
+                                                    <strong style={{ color: '#aaa', display: 'block', marginBottom: '2px' }}>Casas Brancas (Neutras)</strong>
+                                                    Casas normais de passagem.
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
 
                                 {/* Coluna Direita: Minigame Global */}
-                                <div className="regras-coluna" style={{ flex: 0.85, justifyContent: 'center' }}>
-                                    <div className="regras-box" style={{ textAlign: 'center', background: 'rgba(0, 168, 255, 0.04)', border: '2px dashed #00A8FF', padding: '50px 40px' }}>
-                                        <span style={{ fontSize: '96px', display: 'block', marginBottom: '25px' }}>🌍</span>
-                                        <h3 style={{ color: '#00A8FF', fontSize: '28px', display: 'block', margin: '0 0 20px 0', textAlign: 'center' }}>Minigame Global</h3>
-                                        <p style={{ fontSize: '18px', lineHeight: '1.7', color: '#b2c8ff', margin: 0 }}>
+                                <div className="regras-coluna" style={{ flex: 0.8, justifyContent: 'center' }}>
+                                    <div className="regras-box" style={{ textAlign: 'center', background: 'rgba(0, 168, 255, 0.03)', border: '2px dashed rgba(0, 168, 255, 0.3)', padding: '40px 30px', borderRadius: '24px', boxShadow: '0 10px 25px rgba(0,0,0,0.2)' }}>
+                                        <span style={{ fontSize: '80px', display: 'block', marginBottom: '20px', animation: 'floatIcon 3s ease-in-out infinite' }}>🌍</span>
+                                        <h3 style={{ color: '#00A8FF', fontSize: '24px', display: 'block', margin: '0 0 15px 0', textAlign: 'center', fontWeight: '900' }}>Minigame Global</h3>
+                                        <p style={{ fontSize: '17px', lineHeight: '1.6', color: '#b2c8ff', margin: 0 }}>
                                             <strong>A cada 3 rodadas</strong>, o ritmo do jogo muda! Todos os jogadores param o que estão fazendo para disputar um <strong>Minigame Global</strong> juntos.
                                         </p>
                                     </div>
@@ -374,23 +403,23 @@ export default function RegrasModal({ isOpen, onClose, tabuleiroId }) {
                             <div className="regras-grid-colunas">
                                 {/* Coluna Esquerda: Segurança & Dado Seguro */}
                                 <div className="regras-coluna" style={{ flex: 1 }}>
-                                    <div className="regras-box">
-                                        <h3 style={{ color: '#00A8FF' }}>🛡️ Segurança Digital</h3>
-                                        <p>
+                                    <div className="regras-box" style={{ background: 'rgba(0, 168, 255, 0.02)', border: '1px solid rgba(0, 168, 255, 0.1)' }}>
+                                        <h3 style={{ color: '#00A8FF', margin: 0 }}><span style={{ fontSize: '20px' }}>🛡️</span> Segurança Digital</h3>
+                                        <p style={{ marginTop: '10px' }}>
                                             A internet está cheia de ameaças. No jogo, a sua <strong>Segurança Digital</strong> é a sua barra de proteção. Ela começa em <strong>10</strong> e não pode chegar a <strong>0</strong>.
                                         </p>
                                     </div>
                                     
-                                    <div className="regras-box" style={{ border: '2px solid #F44336', background: 'rgba(244, 67, 54, 0.05)' }}>
-                                        <h3 style={{ color: '#F44336' }}>💥 O Vazamento de Dados (Zerou a Segurança)</h3>
-                                        <p>
+                                    <div className="regras-box" style={{ border: '2px solid rgba(244, 67, 54, 0.3)', background: 'rgba(244, 67, 54, 0.04)' }}>
+                                        <h3 style={{ color: '#F44336', margin: 0 }}><span style={{ fontSize: '20px' }}>💥</span> O Vazamento de Dados (Zerou a Segurança)</h3>
+                                        <p style={{ marginTop: '10px' }}>
                                             Se sua Segurança Digital chegar a 0, seus dados foram vazados! Como penalidade, você <strong>volta 8 casas</strong> para repensar suas decisões. Em seguida, ela volta para <strong>10</strong>.
                                         </p>
                                     </div>
  
-                                    <div className="regras-box" style={{ border: '2px solid #00C853', background: 'rgba(0, 200, 83, 0.05)' }}>
-                                        <h3 style={{ color: '#00C853' }}>🎲 O Dado Seguro (Recuperação)</h3>
-                                        <p>
+                                    <div className="regras-box" style={{ border: '2px solid rgba(0, 200, 83, 0.3)', background: 'rgba(0, 200, 83, 0.04)' }}>
+                                        <h3 style={{ color: '#00C853', margin: 0 }}><span style={{ fontSize: '20px' }}>🎲</span> O Dado Seguro (Recuperação)</h3>
+                                        <p style={{ marginTop: '10px' }}>
                                             Na sua vez, você pode escolher jogar o <strong>Dado Seguro</strong> (valores de <strong>1 a 4</strong>). Você anda menos, mas o número tirado recupera sua barra de Segurança Digital. (Ex: Tirou 3? Avança 3 e recupera +3).
                                         </p>
                                     </div>
@@ -398,8 +427,8 @@ export default function RegrasModal({ isOpen, onClose, tabuleiroId }) {
  
                                 {/* Coluna Direita: Tabela & Ritmo */}
                                 <div className="regras-coluna" style={{ flex: 1, justifyContent: 'space-between' }}>
-                                    <div className="regras-box" style={{ flex: 0, justifyContent: 'flex-start' }}>
-                                        <h3 style={{ color: '#FFB300' }}>📊 Como a Segurança Digital oscila:</h3>
+                                    <div className="regras-box" style={{ flex: 0, justifyContent: 'flex-start', padding: '25px' }}>
+                                        <h3 style={{ color: '#FFB300', margin: '0 0 15px 0', fontSize: '20px' }}>📊 Como a Segurança Digital oscila:</h3>
                                         <table className="regras-tabela">
                                             <thead>
                                                 <tr>
@@ -410,7 +439,7 @@ export default function RegrasModal({ isOpen, onClose, tabuleiroId }) {
                                             <tbody>
                                                 <tr>
                                                     <td><strong>Cair na Casa Branca</strong></td>
-                                                    <td style={{ color: '#F44336', fontWeight: 'bold' }}>Diminui -1</td>
+                                                    <td style={{ color: '#FF8A80', fontWeight: 'bold' }}>Diminui -1</td>
                                                 </tr>
                                                 <tr>
                                                     <td><strong>Cair na Casa Vermelha</strong></td>
@@ -422,11 +451,11 @@ export default function RegrasModal({ isOpen, onClose, tabuleiroId }) {
                                                 </tr>
                                                 <tr>
                                                     <td><strong>Cair na Casa Verde</strong></td>
-                                                    <td style={{ color: '#00C853', fontWeight: 'bold' }}>Aumenta +1</td>
+                                                    <td style={{ color: '#69F0AE', fontWeight: 'bold' }}>Aumenta +1</td>
                                                 </tr>
                                                 <tr>
                                                     <td><strong>Vencer Minigame (Casa Laranja)</strong></td>
-                                                    <td style={{ color: '#00C853', fontWeight: 'bold' }}>Pode render cartas que recuperam a segurança!</td>
+                                                    <td style={{ color: '#FFD54F', fontWeight: 'bold' }}>Pode render cartas que recuperam a segurança!</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -445,41 +474,45 @@ export default function RegrasModal({ isOpen, onClose, tabuleiroId }) {
                         <div className="regras-secao">
                             <div className="regras-grid-colunas">
                                 {/* Coluna Esquerda: Dado Maior & Regras Cody */}
-                                <div className="regras-coluna" style={{ flex: 1 }}>
-                                    <div className="regras-box" style={{ border: '2px solid #9B59B6', background: 'rgba(155, 89, 182, 0.05)' }}>
-                                        <h3 style={{ color: '#9B59B6' }}>🚀 O Dado Maior</h3>
-                                        <p>
+                                <div className="regras-coluna" style={{ flex: 1.1 }}>
+                                    <div className="regras-box" style={{ border: '1px solid rgba(155, 89, 182, 0.3)', background: 'rgba(155, 89, 182, 0.03)' }}>
+                                        <h3 style={{ color: '#9B59B6', margin: 0 }}><span style={{ fontSize: '20px' }}>🚀</span> O Dado Maior</h3>
+                                        <p style={{ marginTop: '10px' }}>
                                             Se você tiver com a Segurança Digital alta e quiser arriscar, pode usar o <strong>Dado Maior</strong> (de <strong>1 a 8</strong>). Porém, ao fazer isso, você <strong>perde -1 de Segurança Digital</strong> imediatamente antes de andar.
                                         </p>
                                     </div>
-
-                                    <div className="regras-box" style={{ border: '2px dashed #00A8FF', background: 'rgba(0, 168, 255, 0.05)' }}>
-                                        <h3 style={{ color: '#00A8FF' }}>🐕 Ajuda do Cody</h3>
-                                        <p>
+ 
+                                    <div className="regras-box" style={{ border: '2px dashed rgba(0, 168, 255, 0.3)', background: 'rgba(0, 168, 255, 0.02)' }}>
+                                        <h3 style={{ color: '#00A8FF', margin: 0 }}><span style={{ fontSize: '20px' }}>🐕</span> Ajuda do Cody</h3>
+                                        <p style={{ marginTop: '10px' }}>
                                             Você pode chamar o Cody, o mascote do jogo, para te dar uma força. Ele te oferece duas cartas incríveis, <strong>não pula o seu turno</strong> e você ainda joga o dado na sequência!
                                         </p>
-                                        <ul style={{ margin: '15px 0 0 0', paddingLeft: '25px', fontSize: '16px', color: '#b0b9dd', lineHeight: '1.5' }}>
+                                        <ul style={{ margin: '12px 0 0 0', paddingLeft: '20px', fontSize: '15px', color: '#b0b9dd', lineHeight: '1.4' }}>
                                             <li>📍 <strong>Tabuleiro 3:</strong> Você pode usar a ajuda <strong>1 vez</strong> o jogo todo.</li>
                                             <li>📍 <strong>Tabuleiro 4:</strong> Você pode usar a ajuda <strong>2 vezes</strong>, mas <strong>apenas uma vez cada carta</strong> (não pode repetir a mesma escolha).</li>
                                         </ul>
                                     </div>
                                 </div>
-
+ 
                                 {/* Coluna Direita: Cartas do Cody */}
-                                <div className="regras-coluna" style={{ flex: 1, justifyContent: 'center', gap: '30px' }}>
-                                    <h4 style={{ color: '#FFB300', margin: '0', fontSize: '18px', textTransform: 'uppercase', textAlign: 'center', fontWeight: 'bold' }}>As duas cartas ofertadas por Cody:</h4>
+                                <div className="regras-coluna" style={{ flex: 0.9, justifyContent: 'center', gap: '20px' }}>
+                                    <h4 style={{ color: '#FFB300', margin: '0', fontSize: '16px', textTransform: 'uppercase', textAlign: 'center', fontWeight: 'bold', letterSpacing: '0.5px' }}>As duas cartas ofertadas por Cody:</h4>
                                     
-                                    <div style={{ display: 'flex', gap: '25px' }}>
-                                        <div style={{ flex: 1, background: 'linear-gradient(135deg, rgba(0, 168, 255, 0.08) 0%, rgba(10, 12, 45, 0.7) 100%)', border: '2px solid #00A8FF', borderRadius: '18px', padding: '30px 20px', textAlign: 'center', boxShadow: '0 10px 20px rgba(0,0,0,0.5)' }}>
-                                            <span style={{ fontSize: '50px', display: 'block', marginBottom: '15px' }}>🛡️</span>
-                                            <strong style={{ color: '#00A8FF', fontSize: '17px', display: 'block', marginBottom: '10px', textTransform: 'uppercase' }}>Carta de Escudo</strong>
-                                            <span style={{ fontSize: '14px', color: '#ccc', lineHeight: '1.4', display: 'block' }}>Aumenta sua Segurança Digital em <strong>+5</strong> na mesma hora.</span>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                                        <div style={{ display: 'flex', gap: '15px', background: 'linear-gradient(135deg, rgba(0, 168, 255, 0.08) 0%, rgba(10, 12, 45, 0.7) 100%)', border: '2px solid #00A8FF', borderRadius: '18px', padding: '20px', alignItems: 'center', boxShadow: '0 8px 16px rgba(0,0,0,0.3)' }}>
+                                            <span style={{ fontSize: '40px', filter: 'drop-shadow(0 0 10px rgba(0,168,255,0.4))' }}>🛡️</span>
+                                            <div>
+                                                <strong style={{ color: '#00A8FF', fontSize: '16px', display: 'block', marginBottom: '2px', textTransform: 'uppercase' }}>Carta de Escudo</strong>
+                                                <span style={{ fontSize: '14px', color: '#ccc', lineHeight: '1.3' }}>Aumenta sua Segurança Digital em <strong>+5</strong> na mesma hora.</span>
+                                            </div>
                                         </div>
-
-                                        <div style={{ flex: 1, background: 'linear-gradient(135deg, rgba(0, 200, 83, 0.08) 0%, rgba(10, 12, 45, 0.7) 100%)', border: '2px solid #00C853', borderRadius: '18px', padding: '30px 20px', textAlign: 'center', boxShadow: '0 10px 20px rgba(0,0,0,0.5)' }}>
-                                            <span style={{ fontSize: '50px', display: 'block', marginBottom: '15px' }}>🚀</span>
-                                            <strong style={{ color: '#00C853', fontSize: '17px', display: 'block', marginBottom: '10px', textTransform: 'uppercase' }}>Carta de Impulso</strong>
-                                            <span style={{ fontSize: '14px', color: '#ccc', lineHeight: '1.4', display: 'block' }}>Faz você avançar <strong>5 casas</strong> imediatamente no tabuleiro.</span>
+ 
+                                        <div style={{ display: 'flex', gap: '15px', background: 'linear-gradient(135deg, rgba(0, 200, 83, 0.08) 0%, rgba(10, 12, 45, 0.7) 100%)', border: '2px solid #00C853', borderRadius: '18px', padding: '20px', alignItems: 'center', boxShadow: '0 8px 16px rgba(0,0,0,0.3)' }}>
+                                            <span style={{ fontSize: '40px', filter: 'drop-shadow(0 0 10px rgba(0,200,83,0.4))' }}>🚀</span>
+                                            <div>
+                                                <strong style={{ color: '#00C853', fontSize: '16px', display: 'block', marginBottom: '2px', textTransform: 'uppercase' }}>Carta de Impulso</strong>
+                                                <span style={{ fontSize: '14px', color: '#ccc', lineHeight: '1.3' }}>Faz você avançar <strong>5 casas</strong> imediatamente no tabuleiro.</span>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>

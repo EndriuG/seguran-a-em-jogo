@@ -12,23 +12,23 @@ export const bancoCartasRecompensa = [
     movimentos: [{ alvo: 'adversarios', passos: -2, seguranca: 0 }]
   },
   {
-    titulo: 'OTIMIZAÇÃO DE REDE',
+    titulo: 'REDE SEGURA (hotspot)',
     peso: 80,
     icone: '🚀',
-    texto: 'A conexão segura permitiu um tráfego de dados muito mais rápido.',
-    efeitoTexto: 'ADVERSÁRIOS AVANÇAM 1\nVOCÊ AVANÇA 5',
-    movimentos: [{ alvo: 'adversarios', passos: 1, seguranca: 0 }, { alvo: 'self', passos: 5, seguranca: 0 }]
+    texto: 'Você compartilha sua internet do celular com seus colegas, utilizando uma VPN.',
+    efeitoTexto: 'ADVERSÁRIOS AVANÇAM 1\nVOCÊ AVANÇA 4',
+    movimentos: [{ alvo: 'adversarios', passos: 1, seguranca: 0 }, { alvo: 'self', passos: 4, seguranca: 0 }]
   },
   {
-    titulo: 'ATAQUE DE NEGAÇÃO',
+    titulo: 'ATAQUE DE NEGAÇÃO (DDOS)',
     peso: 50,
     icone: '💥',
-    texto: 'Você desestabiliza a conexão e a defesa dos seus oponentes.',
+    texto: 'Parte da conexão segura dos seus oponentes é desabilitada.',
     efeitoTexto: 'ADVERSÁRIOS PERDEM\n-3 DE SEGURANÇA',
     movimentos: [{ alvo: 'adversarios', passos: 0, seguranca: -3 }]
   },
   {
-    titulo: 'FIREWALL ABSOLUTO',
+    titulo: 'BLINDAGEM DIGITAL',
     peso: 30,
     icone: '🛡️',
     texto: 'Sua rede atinge o nível máximo de proteção disponível.',
@@ -36,34 +36,34 @@ export const bancoCartasRecompensa = [
     movimentos: [{ alvo: 'self', passos: 0, seguranca: 10 }]
   },
   {
-    titulo: 'ATUALIZAÇÃO DE SISTEMA',
+    titulo: 'ATUALIZAÇÃO DE SEGURANÇA',
     peso: 70,
     icone: '🔄',
-    texto: 'A rede melhora, mas você ganha um impulso extra por estar preparado.',
-    efeitoTexto: 'TODOS GANHAM +2 DE SEGURANÇA\nVOCÊ AVANÇA 5 CASAS',
-    movimentos: [{ alvo: 'todos', passos: 0, seguranca: 2 }, { alvo: 'self', passos: 5, seguranca: 0 }]
+    texto: 'Você faz a atualização de segurança do seu celular e alerta seus amigos para fazerem também.',
+    efeitoTexto: 'TODOS GANHAM +2 DE SEGURANÇA\nVOCÊ AVANÇA 3 CASAS',
+    movimentos: [{ alvo: 'todos', passos: 0, seguranca: 2 }, { alvo: 'self', passos: 3, seguranca: 2 }]
   },
   {
-    titulo: 'RANSOMWARE EM MASSA',
-    peso: 40,
+    titulo: 'MALWARE ESCONDIDO',
+    peso: 20,
     icone: '🏴‍☠️',
-    texto: 'Você trava o sistema geral, sacrificando um pouco do seu também.',
+    texto: 'Um malware dentro de um arquivo infecta todos, mas seu antivirus consegue diminuir o dano causado.',
     efeitoTexto: 'ADVERSÁRIOS VOLTAM 5 CASAS\nVOCÊ VOLTA 2 CASAS',
-    movimentos: [{ alvo: 'adversarios', passos: -5, seguranca: 0 }, { alvo: 'self', passos: -2, seguranca: 0 }]
+    movimentos: [{ alvo: 'adversarios', passos: -4, seguranca: 0 }, { alvo: 'self', passos: -1, seguranca: 0 }]
   },
   {
     titulo: 'VAZAMENTO CRÍTICO',
     peso: 20,
     icone: '🚨',
-    texto: 'Expõe dados da rede. Seus oponentes sofrem bem mais que você.',
+    texto: 'Ocorre um grande vazamento de dados de uma rede social. Seus oponentes não estavam protegidos e perderam mais dados que você.',
     efeitoTexto: 'ADVERSÁRIOS PERDEM -5 DE SEGURANÇA\nVOCÊ PERDE -2 DE SEGURANÇA',
     movimentos: [{ alvo: 'adversarios', passos: 0, seguranca: -5 }, { alvo: 'self', passos: 0, seguranca: -2 }]
   },
   {
-    titulo: 'SOBRECARGA DE SERVIDOR',
+    titulo: 'SEGURANÇA PESSIMA',
     peso: 25,
     icone: '🔌',
-    texto: 'A rede cai violentamente para todos os seus oponentes.',
+    texto: 'Todos perdem acesso ao email, mas você consegue recuperar rapidamente com verificação de 2 etapas.',
     efeitoTexto: 'ADVERSÁRIOS VOLTAM 2 CASAS\nE PERDEM -2 DE SEGURANÇA',
     movimentos: [{ alvo: 'adversarios', passos: -2, seguranca: -2 }]
   }
@@ -77,166 +77,191 @@ export const cartasVerdesCategorizadas = {
       texto: 'Você ativou a verificação em duas etapas, exigindo outra informação além da senha para acessar a conta.', 
       passos: 2, 
       efeitoTexto: 'AVANCE +2 CASAS',
-      categoria: 'academico',
-      tema: 'Autenticação',
-      emojis: '🔒🔑'
+      emojis: '🔒🔑🛡️✅'
     },
     { 
       titulo: 'SALVO PELO SISTEMA!', 
       texto: 'Você habilitou a opção de backup nativa e automática do celular, evitando perder seus dados em caso de falha ou furto.', 
       passos: 2, 
       efeitoTexto: 'AVANCE +2 CASAS',
-      categoria: 'academico',
-      tema: 'Backup',
-      emojis: '💾☁️'
+      emojis: '💾☁️🔄✅'
     },
     { 
       titulo: 'DETETIVE DA WEB!', 
-      texto: 'Você consultou agências de checagem e fontes jornalísticas confiáveis antes de acreditar e enviar uma notícia alarmante.', 
+      texto: 'Você consultou fontes e jornais confiáveis antes de acreditar e compartilhar uma notícia alarmante.', 
       passos: 2, 
       efeitoTexto: 'AVANCE +2 CASAS',
-      categoria: 'academico',
-      tema: 'Boatos',
-      emojis: '🕵️‍♂️🔍'
+      emojis: '🕵️‍♂️🔍📰✅'
     },
     { 
-      titulo: 'CONEXÃO BLINDADA!', 
-      texto: 'Você evitou realizar transações bancárias no Wi-Fi público da praça e preferiu usar a rede confiável do seu 4G.', 
+      titulo: 'PAGAMENTO SEGURO!', 
+      texto: 'Você evitou pagar uma conta no Wi-Fi público e preferiu usar a rede movel do seu celular.', 
       passos: 2, 
       efeitoTexto: 'AVANCE +2 CASAS',
-      categoria: 'academico',
-      tema: 'Celulares e Tablets',
-      emojis: '📶🛡️'
+      emojis: '📶🛡️🔒✅'
     },
     { 
-      titulo: 'APAGÃO TOTAL!', 
-      texto: 'Ao vender seu tablet antigo, você removeu sua conta ID, tirou o cartão de memória e restaurou as configurações de fábrica.', 
+      titulo: 'FORMATAÇÃO COMPLETA!', 
+      texto: 'Ao vender seu celular antigo, você removeu sua conta ID, tirou o cartão de memória e restaurou as configurações de fábrica.', 
       passos: 2, 
       efeitoTexto: 'AVANCE +2 CASAS',
-      categoria: 'academico',
-      tema: 'Privacidade',
-      emojis: '📱🧹'
+      emojis: '📱🧹🗑️✅'
     },
     { 
-      titulo: 'AMBIENTE LIMPO!', 
-      texto: 'Ao detectar um anúncio fraudulento postado na rede social, você usou a ferramenta de denúncia da plataforma para proteger outros usuários.', 
+      titulo: 'DENÚNCIA DE POST FALSO!', 
+      texto: 'Ao detectar um anúncio golpista postado na rede social, você denunciou o post para proteger outros usuários.', 
       passos: 2, 
       efeitoTexto: 'AVANCE +2 CASAS',
-      categoria: 'academico',
-      tema: 'Redes Sociais',
-      emojis: '📣🚫'
+      emojis: '📣🚫🛑✅'
+    },
+    { 
+      titulo: 'ALERTA DE VIRUS NO GRUPO!', 
+      texto: 'Alguém mandou no grupo de WhatsApp da turma um link prometendo "Respostas da Prova". Você descobriu que se tratava de um virus e avisou no grupo.', 
+      passos: 3, 
+      efeitoTexto: 'AVANCE +3 CASAS',
+      emojis: '👥🚨🛡️✅'
+    },
+    { 
+      titulo: 'LOGOUT CONSCIENTE!', 
+      texto: 'Após usar o computador acadêmico, você não salvou a senha na maquina e fez o logout completo ao sair, impedindo que o próximo aluno acessasse sua conta.', 
+      passos: 3,
+      efeitoTexto: 'AVANCE +3 CASAS',
+      emojis: '🖥️🧹🚪✅'
+    },
+    { 
+      titulo: 'APRENDIZADO CONTRA GOLPES!', 
+      texto: 'Você assistiu a uma palestra sobre golpes e fake news na internet e como evitar, ficando mais fácil de navegar na internet sem se prejudicar.', 
+      passos: 3, 
+      efeitoTexto: 'AVANCE +3 CASAS',
+      emojis: '🎓🧠🛡️✅'
     }
   ],
   internet: [
+    //NOVAS
+    { 
+      titulo: 'GANHO FÁCIL!?', 
+      texto: 'Em um jogo te oferecem moedas gratuitas se passasse seus dados de login e senha, você percebeu que se tratava de um golpe e não passou seus dados e reportou o golpista.', 
+      passos: 3, 
+      efeitoTexto: 'AVANCE +3 CASAS',
+      emojis: '🎲💰🛑✅'
+    },
+    //NOVAS
     { 
       titulo: 'ALERTA LIGADO!', 
       texto: 'Você recebeu um e-mail suspeito do banco com erros de escrita e endereço estranho; ignorou o link e abriu o aplicativo oficial para checar.', 
       passos: 2, 
       efeitoTexto: 'AVANCE +2 CASAS',
-      categoria: 'internet',
-      tema: 'Banco via Internet',
-      emojis: '📧⚠️'
+      emojis: '📧⚠️🛑✅'
     },
     { 
       titulo: 'COMPRA CONSCIENTE!', 
-      texto: 'Antes de comprar, você pesquisou a reputação do site no Procon e analisou os comentários de outros consumidores.', 
+      texto: 'Antes de comprar, você pesquisou a reputação do site e analisou os comentários de outros consumidores.', 
       passos: 2, 
       efeitoTexto: 'AVANCE +2 CASAS',
-      categoria: 'internet',
-      tema: 'Comércio via Internet',
-      emojis: '🛒🧐'
+      emojis: '🛒🧐🔎✅'
     },
     { 
       titulo: 'WI-FI FECHADO!', 
-      texto: 'Você trocou a senha e o nome da sua rede Wi-Fi doméstica, utilizando um padrão de criptografia atual e seguro (WPA2/WPA3).', 
+      texto: 'Você colocou senha e mudou o nome da sua rede Wi-Fi doméstica para dificultar o acesso de estranhos.', 
       passos: 2, 
       efeitoTexto: 'AVANCE +2 CASAS',
-      categoria: 'internet',
-      tema: 'Redes',
-      emojis: '📶🔒'
+      emojis: '📶🔒🛡️✅'
     },
     { 
       titulo: 'ACESSO BARRADO!', 
-      texto: 'O ladrão levou seu aparelho, mas como você tinha uma senha forte de bloqueio na tela e biometria nos apps sensíveis, ele não obteve seus dados.', 
+      texto: 'Um ladrão roubou seu aparelho, mas sua senha forte e biometria impediram o acesso aos seus dados.', 
       passos: 2, 
       efeitoTexto: 'AVANCE +2 CASAS',
-      categoria: 'internet',
-      tema: 'Furto de Celular',
-      emojis: '🔒👤'
+      emojis: '🔒👤📱✅'
     },
     { 
       titulo: 'CHECAGEM ESSENCIAL!', 
-      texto: 'Um suposto gerente ligou informando um estorno, mas você manteve a calma, encerrou a chamada e conferiu os dados nos canais oficiais.', 
-      passos: 2, 
-      efeitoTexto: 'AVANCE +2 CASAS',
-      categoria: 'internet',
-      tema: 'Golpes: Não se Deixe Enganar',
-      emojis: '📞🧐'
+      texto: 'Um "Gerente" ligou e disse que uma compra sua seria reembolsada e pediu seus dados, você encerrou a ligação e conferiu pelo aplicativo se era verdade.', 
+      passos: 3, 
+      efeitoTexto: 'AVANCE +3 CASAS',
+      emojis: '📞🧐🛑✅'
     },
     { 
-      titulo: 'VISÃO DE LINCE!', 
+      titulo: 'LEITURA ATENTA!', 
       texto: 'Antes de pagar um boleto e de escanear um QR Code, você confirmou o nome e o CNPJ do beneficiário no seu app bancário.', 
       passos: 2, 
       efeitoTexto: 'AVANCE +2 CASAS',
-      categoria: 'internet',
-      tema: 'Golpes: Evite Fraudes',
-      emojis: '👁️🔎'
+      emojis: '👁️🔎📱✅'
+    },
+    { 
+      titulo: 'CONEXÃO SEGURA (VPN)!', 
+      texto: 'Ao usar um Wi-Fi público, você ativou uma VPN e criptografou seus dados, navegando de forma segura e anônima.', 
+      passos: 2, 
+      efeitoTexto: 'AVANCE +2 CASAS',
+      emojis: '📶🛡️🔒✅'
+    },
+
+    // Muito parecida com AÇÃO ANTI-CATÁSTROFE! (já existente em trabalho)
+    { 
+      titulo: 'ACESSO INDEVIDO NO E-MAIL!', 
+      texto: 'Você recebeu um alerta de tentativa de login em uma de suas contas de um local desconhecido e prontamente trocou sua senha.', 
+      passos: 2, 
+      efeitoTexto: 'AVANCE +2 CASAS',
+      emojis: '📧🔑🛡️✅'
+    },
+    { 
+      titulo: 'DOWNLOAD SEGURO!', 
+      texto: 'Você baixou um aplicativo, mas seu antivírus interrompeu o download alertando ser virus', 
+      passos: 2, 
+      efeitoTexto: 'AVANCE +2 CASAS',
+      emojis: '📲🔍🛡️✅'
     }
   ],
   trabalho: [
     { 
-      titulo: 'ACESSO RESTRITO!', 
+      titulo: 'DUPLA CHECAGEM!', 
+      texto: 'Sua chefe de trabalho pediu um Pix urgente pelo WhatsApp. Você ligou para ela, descobriu que era um perfil falso e evitou o golpe.', 
+      passos: 3, 
+      efeitoTexto: 'AVANCE +3 CASAS',
+      emojis: '📞✅🛑🛡️'
+    },
+    { 
+      titulo: 'AMBIENTE CORPORATIVO SEGURO!', 
       texto: 'Você respeitou as regras corporativas usando a VPN para acessar documentos e utilizou apenas aplicativos aprovados pela empresa.', 
       passos: 2, 
       efeitoTexto: 'AVANCE +2 CASAS',
-      categoria: 'trabalho',
-      tema: 'Trabalho',
-      emojis: '🛡️💻'
-    },
-    { 
-      titulo: 'ESCUDO ATIVADO!', 
-      texto: 'Você garantiu que o antivírus e o firewall pessoal estivessem sempre atualizados e blindou sua máquina contra ataques.', 
-      passos: 2, 
-      efeitoTexto: 'AVANCE +2 CASAS',
-      categoria: 'trabalho',
-      tema: 'Computadores',
-      emojis: '🛡️🛡️'
+      emojis: '🛡️💻🏢✅'
     },
     { 
       titulo: 'ALERTA MÁXIMO!', 
       texto: 'Você desconfiou de um e-mail com anexo suspeito e checou com seu antivírus antes de abrir, evitando uma invasão.', 
       passos: 2, 
       efeitoTexto: 'AVANCE +2 CASAS',
-      categoria: 'trabalho',
-      tema: 'Códigos Maliciosos',
-      emojis: '📎🔍'
+      emojis: '📎🔍🛑✅'
     },
     { 
       titulo: 'SAÍDA ESTRATÉGICA!', 
       texto: 'Um desconhecido te adicionou em um grupo cheio de estranhos; você saiu imediatamente, não interagiu com ninguém e bloqueou o contato.', 
       passos: 2, 
       efeitoTexto: 'AVANCE +2 CASAS',
-      categoria: 'trabalho',
-      tema: 'Proteção de Dados',
-      emojis: '🚶‍♂️🚫'
+      emojis: '🚶‍♂️🚫🚪✅'
     },
     { 
-      titulo: 'AÇÃO ANTI-CATÁSTROFE!', 
-      texto: 'Uma grande empresa comunicou um vazamento e você não perdeu tempo: trocou a senha e acionou a verificação em duas etapas logo em seguida.', 
-      passos: 2, 
-      efeitoTexto: 'AVANCE +2 CASAS',
-      categoria: 'trabalho',
-      tema: 'Vazamento de Dados',
-      emojis: '🔄🔑'
+      titulo: 'SENHAS FORTES E ATUALIZADAS!', 
+      texto: 'A empresa que trabalha comunicou um risco nas senhas dos emails corporativos, você não perdeu tempo, trocou a senha e acionou a verificação em duas etapas.', 
+      passos: 3, 
+      efeitoTexto: 'AVANCE +3 CASAS',
+      emojis: '🔄🔑🛡️✅'
     },
     { 
-      titulo: 'AÇÃO RÁPIDA!', 
+      titulo: 'MED ACIONADO!', 
       texto: 'Após perceber um pagamento fraudulento via PIX, você contestou a transferência pelo aplicativo acionando rapidamente o MED.', 
       passos: 2, 
       efeitoTexto: 'AVANCE +2 CASAS',
-      categoria: 'trabalho',
-      tema: 'Golpes: Caiu? Veja o que Fazer',
-      emojis: '💸⚡'
+      emojis: '💸⚡🛑✅'
+    },
+    // NOVAS
+    { 
+      titulo: 'ANTIVÍRUS ATIVADO!', 
+      texto: 'Você fez uma varredura e removeu um malware escondido, eliminando uma falha de segurança grave.', 
+      passos: 2, 
+      efeitoTexto: 'AVANCE +2 CASAS',
+      emojis: '🛡️🦠🧹✅'
     }
   ]
 };
@@ -245,24 +270,37 @@ export const cartasVerdesCategorizadas = {
 export const cartasVermelhasCategorizadas = {
   academico: [
     { 
-      titulo: 'RECICLAGEM PERIGOSA!', 
-      texto: 'Você usou a mesma senha em diversos lugares e ela vazou, colocando todas as suas contas em risco.', 
-      passos: -2, 
-      efeitoTexto: 'VOLTE -2 CASAS', 
-      conselho: 'Nunca repita senhas, pois uma senha vazada pode dar acesso a várias contas e dispositivos.',
-      categoria: 'academico',
-      tema: 'Autenticação',
-      emojis: '🔑⚠️'
+      titulo: 'TROCA DE DADOS!', 
+      texto: 'Um golpista se passou por um colega de turma e pediu sua conta do Moodle para acessar um material de estudo, você passou seu login e acabou perdendo acesso a plataforma.', 
+      passos: -3, 
+      efeitoTexto: 'VOLTE -3 CASAS', 
+      conselho: 'Nunca compartilhe suas senhas com ninguém, mesmo que seja alguém que você conheça.',
+      emojis: '🔐⚠️🛑🚨'
     },
     { 
-      titulo: 'ACIDENTE FATAL!', 
-      texto: 'Você quebrou o celular ou o computador e perdeu todas as fotos e conversas, pois não deixou o backup automático ativado.', 
+      titulo: 'ARQUIVO SUSPEITO!', 
+      texto: 'Você baixou o "gabarito da prova" que um colega mandou no grupo, mas era um malware disfarçado de PDF.', 
+      passos: -2, 
+      efeitoTexto: 'VOLTE -2 CASAS', 
+      conselho: 'Sempre desconfie de arquivos não solicitados em grupos, mesmo vindo de conhecidos. O número deles pode ter sido clonado.',
+      emojis: '📄🦠💻🚨'
+    },
+    //NOVAS
+    { 
+      titulo: 'REUTILIZAÇÃO DE SENHA!', 
+      texto: 'Sua senha acabou vazando na internet, e, por usar a mesma para todos e-mails, facilmente invadiram suas contas.', 
+      passos: -3, 
+      efeitoTexto: 'VOLTE -3 CASAS', 
+      conselho: 'Nunca repita senhas, pois uma senha vazada pode dar acesso a várias contas e dispositivos.',
+      emojis: '🔑⚠️🔄🚨'
+    },
+    { 
+      titulo: 'PERDA DE DADOS!', 
+      texto: 'Você quebrou o celular e perdeu todas as fotos e conversas, pois não deixou o backup automático ativado.', 
       passos: -2, 
       efeitoTexto: 'VOLTE -2 CASAS', 
       conselho: 'Ative o backup automático no seu aparelho. Acidentes e quebras acontecem do nada e a nuvem protege suas memórias.',
-      categoria: 'academico',
-      tema: 'Backup',
-      emojis: '💥📱'
+      emojis: '💥📱☁️🚨'
     },
     { 
       titulo: 'DISSEMINADOR!', 
@@ -270,153 +308,161 @@ export const cartasVermelhasCategorizadas = {
       passos: -2, 
       efeitoTexto: 'VOLTE -2 CASAS', 
       conselho: 'Verifique todo o conteúdo antes de repassar uma notícia; não se deixe levar pela emoção e, na dúvida, não compartilhe.',
-      categoria: 'academico',
-      tema: 'Boatos',
-      emojis: '📢❌'
+      emojis: '📢❌🗣️🚨'
     },
     { 
       titulo: 'PROXIMIDADE PERIGOSA!', 
-      texto: 'Você deixou o Bluetooth ligado sem necessidade e se expôs a pedidos de pareamento fraudulentos para furto de dados.', 
+      texto: 'Você deixou o Bluetooth ligado sem necessidade e se expôs a pedidos de pareamento maliciosos.', 
       passos: -2, 
       efeitoTexto: 'VOLTE -2 CASAS', 
       conselho: 'Reduza sua exposição desligando recursos de comunicação por proximidade (Bluetooth/NFC) que normalmente não usa.',
-      categoria: 'academico',
-      tema: 'Celulares e Tablets',
-      emojis: '📶⚠️'
+      emojis: '📶⚠️📱🚨'
     },
     { 
       titulo: 'CADASTRO ABUSIVO!', 
-      texto: 'Você colocou seus dados pessoais e confidenciais em um site qualquer só para ganhar um teste gratuito de jogo. O site vazou e expôs sua vida.', 
-      passos: -2, 
-      efeitoTexto: 'VOLTE -2 CASAS', 
-      conselho: 'Só forneça dados obrigatórios em sites confiáveis. Evite colocar suas informações pessoais em qualquer página da internet apenas por impulsividade.',
-      categoria: 'academico',
-      tema: 'Privacidade',
-      emojis: '🎮😈'
+      texto: 'Você colocou seus dados pessoais e confidenciais em um site qualquer só para ganhar um produto de graça. O site te enganou.', 
+      passos: -3, 
+      efeitoTexto: 'VOLTE -3 CASAS', 
+      conselho: 'Só forneça dados obrigatórios em sites confiáveis. Evite colocar suas informações pessoais em qualquer página da internet apenas por impulsividade e descontos.',
+      emojis: '🎮😈🌐🚨'
     },
+
+    //tirar talvez a invasão de perfis
     { 
       titulo: 'INVASÃO DE PERFIS!', 
-      texto: 'Diversos perfis desconhecidos e esquisitos começaram a te seguir; você não se importou, mas mais tarde seus dados e fotos foram explorados em golpes.', 
+      texto: 'Diversos perfis desconhecidos começaram a te seguir; você não se importou, mas mais tarde seus dados e fotos foram explorados em golpes.', 
       passos: -2, 
       efeitoTexto: 'VOLTE -2 CASAS', 
       conselho: 'É muito importante checar quem te segue. Se notar contas fakes ou suspeitas te acompanhando, bloqueie e denuncie o perfil para se proteger.',
-      categoria: 'academico',
-      tema: 'Redes Sociais',
-      emojis: '👥🕵️'
+      emojis: '👥🕵️⚠️🚨'
     }
   ],
   internet: [
     { 
-      titulo: 'LIGAÇÃO FALSA!', 
+      titulo: 'SCAREWARE NO SITE!', 
+      texto: 'Um aviso apareceu em um site "5 vírus detectados!" você acreditou e baixou o falso antivírus que acabou infectando seu computador.', 
+      passos: -3, 
+      efeitoTexto: 'VOLTE -3 CASAS', 
+      conselho: 'Isso se chama "Scareware". Avisos piscantes, alarmantes em sites quase sempre são falsos. Apenas feche a aba imediatamente.',
+      emojis: '😱🚨💻🚨'
+    },
+    //NOVAS
+    { 
+      titulo: 'BANCO PEDINDO SENHA?', 
       texto: 'Você recebeu uma ligação falsa do seu "banco" pedindo o código recebido via SMS e passou os dados.', 
       passos: -3, 
       efeitoTexto: 'VOLTE -3 CASAS', 
       conselho: 'Instituições financeiras nunca pedem senhas, tokens ou códigos por ligação ou mensagem. Se desconfiar, desligue na hora.',
-      categoria: 'internet',
-      tema: 'Banco via Internet',
-      emojis: '📞🚨'
-    },
-    { 
-      titulo: 'FALSO APLICATIVO!', 
-      texto: 'Você fez compras em um aplicativo pirateado baixado por um link e os golpistas clonaram o seu cartão de crédito.', 
-      passos: -3, 
-      efeitoTexto: 'VOLTE -3 CASAS', 
-      conselho: 'Acesse o site digitando o endereço diretamente no navegador e baixe o aplicativo legítimo apenas das lojas oficiais.',
-      categoria: 'internet',
-      tema: 'Comércio via Internet',
-      emojis: '📲🏴‍☠️'
+      emojis: '📞🚨📱🚨'
     },
     { 
       titulo: 'REDE ESCANCARADA!', 
       texto: 'Você nunca alterou a senha padrão do Wi-Fi e compartilha ela com qualquer pessoa; alguém mal-intencionado invadiu sua rede.', 
       passos: -3, 
       efeitoTexto: 'VOLTE -3 CASAS', 
-      conselho: 'Altere a senha padrão do roteador e não compartilhe seu Wi-Fi com qualquer um. Se precisar dar acesso a visitas, ative a "rede para convidados".',
-      categoria: 'internet',
-      tema: 'Redes',
-      emojis: '📶🔓'
+      conselho: 'Altere a senha padrão do roteador e não compartilhe seu Wi-Fi com qualquer um. Altere a senha do Wi-Fi quando achar necessario.',
+      emojis: '📶🔓🏠🚨'
     },
     { 
       titulo: 'SENHA NO BLOCO DE NOTAS!', 
-      texto: 'Você guardou todas as senhas dos bancos no bloco de notas do celular roubado. Fizeram a limpa nas suas contas!', 
+      texto: 'Você guardou todas as senhas dos bancos no bloco de notas do celular que foi roubado. Ladrões pegaram todas suas senhas e fizeram a limpa nas suas contas!', 
       passos: -3, 
       efeitoTexto: 'VOLTE -3 CASAS', 
-      conselho: 'Nunca guarde senhas escritas em aplicativos de notas ou e-mails. Use biometria ou recursos de bloqueio adicionais do sistema.',
-      categoria: 'internet',
-      tema: 'Furto de Celular',
-      emojis: '📝🔓'
-    },
-    { 
-      titulo: 'LÁBIA DIGITAL!', 
-      texto: 'O golpista usou Engenharia Social para apelar aos seus sentimentos. Por desespero, você repassou o dinheiro sem pensar.', 
-      passos: -2, 
-      efeitoTexto: 'VOLTE -2 CASAS', 
-      conselho: 'Golpistas criam histórias falsas e usam o senso de urgência ou medo. Antes de agir, fazer uma transferência ou passar dados, pare e pense.',
-      categoria: 'internet',
-      tema: 'Golpes: Não se Deixe Enganar',
-      emojis: '🗣️😈'
+      conselho: 'Não é recomendado guardar senhas escritas em aplicativos de notas ou e-mails. Prefira usar biometria ou recursos de bloqueio adicionais do sistema.',
+      emojis: '📝🔓📱🚨'
     },
     { 
       titulo: 'O LINK DA "RECEITA"!', 
       texto: 'Você recebeu um SMS dizendo "Multa Pendente", se apavorou, acessou o link e caiu direto em uma página de Phishing.', 
       passos: -3, 
       efeitoTexto: 'VOLTE -3 CASAS', 
-      conselho: 'Não acesse links recebidos por e-mail ou SMS sem avaliar. Verifique sempre o endereço do site (URL) na barra do navegador antes de interagir.',
-      categoria: 'internet',
-      tema: 'Golpes: Evite Fraudes',
-      emojis: '💬🚨'
+      conselho: 'Não acesse links recebidos por e-mail ou SMS sem avaliar detalhes. Verifique sempre o endereço do site (URL) antes de interagir.',
+      emojis: '💬🚨🌐🚨'
+    },
+    { 
+      titulo: 'ANÚNCIO FALSO PERSONALIZADO!', 
+      texto: 'Você compra um produto em uma super promoção, mas só depois percebe que as imagens foram geradas por IA e esse produto nunca chegará...', 
+      passos: -2, 
+      efeitoTexto: 'VOLTE -2 CASAS', 
+      conselho: 'Verifique a autenticidade de anúncios, especialmente aqueles que usam imagens suspeitas geradas por IA ou ofertas irreais.',
+      emojis: '🛒🤖⚠️🚨'
+    },
+    { 
+      titulo: 'EXTORSÃO COM DEEPFAKE!', 
+      texto: 'Você foi ameaçado de ter um vídeo falso e comprometedor seu, gerado por IA, espalhado na internet se não pagasse um resgate. Você pagou, mas não deveria', 
+      passos: -4, 
+      efeitoTexto: 'VOLTE -4 CASAS', 
+      conselho: 'Em casos de chantagem virtual, não pague resgate. Denuncie às autoridades e às plataformas, deepfakes configuram crimes virtuais.',
+      emojis: '🎭💸😱🚨'
+    },
+    { 
+      titulo: 'SITE FALSO!', 
+      texto: 'Você digitou seus dados em um site que imitava um serviço famoso conhecido, apenas notou seu erro tarde demais.', 
+      passos: -3, 
+      efeitoTexto: 'VOLTE -3 CASAS', 
+      conselho: 'Sempre confira a URL (endereço) do site antes de inserir dados sensíveis, para evitar páginas clonadas de phishing.',
+      emojis: '🌐⚠️🎣🚨'
+    },
+    // 
+    { 
+      titulo: 'GOLPE DO PERFIL FALSO!', 
+      texto: 'Alguém se passou por um conhecido pedindo dinheiro, você confiou de imediato e fez um pix, só mais tarde entendeu que foi um golpe.', 
+      passos: -3, 
+      efeitoTexto: 'VOLTE -3 CASAS', 
+      conselho: 'Se um conhecido pedir dinheiro por aplicativo de mensagem, ligue ou faça uma chamada de vídeo para confirmar a identidade.',
+      emojis: '👤💸🛑🚨'
     }
   ],
   trabalho: [
+    //NOVAS
+    { 
+      titulo: 'A CURIOSIDADE MATOU A REDE!', 
+      texto: 'Você achou um pendrive jogado no chão do escritorio, de curiosidade você conectou no PC da empresa sem nenhuma verificação, acabou instalando um malware na rede inteira.', 
+      passos: -4, 
+      efeitoTexto: 'VOLTE -4 CASAS', 
+      conselho: 'Nunca conecte dispositivos USB desconhecidos em suas máquinas! Isso é um ataque de Baiting (isca).',
+      emojis: '💾💥💻🚨'
+    },
+    //NOVAS
     { 
       titulo: 'HISTÓRICO MANCHADO!', 
       texto: 'Você instalou um programa pirateado e acessou conteúdo não profissional no computador da empresa, contaminando a rede com um malware.', 
       passos: -3, 
       efeitoTexto: 'VOLTE -3 CASAS', 
       conselho: 'Tomar decisões ruins em computadores de trabalho prejudica a empresa e complica seu histórico. Use o computador corporativo estritamente para tarefas profissionais.',
-      categoria: 'trabalho',
-      tema: 'Trabalho',
-      emojis: '💻🏴‍☠️'
+      emojis: '💻🏴‍☠️🏢🚨'
     },
     { 
-      titulo: 'VULNERABILIDADE EXPLORADA!', 
-      texto: 'Você adiou as atualizações do sistema por muito tempo e um atacante aproveitou a brecha para invadir seu computador.', 
+      titulo: 'SISTEMA DESATUALIZADO!', 
+      texto: 'Você adiou as atualizações do sistema por muito tempo e um hacker aproveitou a brecha para invadir seu computador.', 
       passos: -3, 
       efeitoTexto: 'VOLTE -3 CASAS', 
       conselho: 'Mantenha o sistema, aplicativos e antivírus sempre atualizados. Ative as atualizações automáticas para fechar brechas de segurança.',
-      categoria: 'trabalho',
-      tema: 'Computadores',
-      emojis: '🔄🚨'
+      emojis: '🔄🚨⚠️🚨'
     },
     { 
       titulo: 'ARQUIVO FATAL!', 
-      texto: 'Você abriu um anexo duvidoo e ativou um Ransomware, que criptografou todas as suas fotos e dados.', 
+      texto: 'Você abriu um anexo duvidoso e ativou um Ransomware, que criptografou todas as suas fotos e dados.', 
       passos: -3, 
       efeitoTexto: 'VOLTE -3 CASAS', 
       conselho: 'Não clique em links suspeitos e use sempre um antivírus atualizado. O ransomware tranca seus arquivos e cobra um resgate para devolvê-los.',
-      categoria: 'trabalho',
-      tema: 'Códigos Maliciosos',
-      emojis: '📎🏴‍☠️'
+      emojis: '📎🏴‍☠️📧🚨'
     },
     { 
       titulo: 'CLIQUE IMPULSIVO!', 
       texto: 'Você recebeu um e-mail com anexo suspeito de um remetente desconhecido e abriu na mesma hora, infectando sua máquina.', 
       passos: -3, 
       efeitoTexto: 'VOLTE -3 CASAS', 
-      conselho: 'Não clique em links em e-mails desconhecidos e use o antivírus para checar qualquer arquivo antes de abri-lo.',
-      categoria: 'trabalho',
-      tema: 'Proteção de Dados',
-      emojis: '🖱️💥'
+      conselho: 'Não clique em links em e-mails desconhecidos e deixe o antivírus ativo para checar qualquer arquivo antes de abri-lo.',
+      emojis: '🖱️💥💻🚨'
     },
     { 
       titulo: 'IGNOROU A FRAUDE!', 
       texto: 'Você soube de um vazamento de dados que o afetava e não ligou. Um fraudador utilizou suas informações e pegou um empréstimo.', 
       passos: -3, 
       efeitoTexto: 'VOLTE -3 CASAS', 
-      conselho: 'Caso receba a notícia de um vazamento que o afete, monitore sua vida financeira e score de crédito e troque as senhas de serviços expostos imediatamente.',
-      categoria: 'trabalho',
-      tema: 'Vazamento de Dados',
-      emojis: '🧐💸'
+      conselho: 'Caso receba a notícia de um vazamento que o afete, troque as senhas de serviços expostos imediatamente.',
+      emojis: '🧐💸⚠️🚨'
     },
     { 
       titulo: 'DEMOROU DEMAIS!', 
@@ -424,14 +470,20 @@ export const cartasVermelhasCategorizadas = {
       passos: -2, 
       efeitoTexto: 'VOLTE -2 CASAS', 
       conselho: 'Agir rápido faz toda a diferença. Se cair em um golpe, corte o contato com o criminoso, junte as provas (prints) e conteste no banco na mesma hora.',
-      categoria: 'trabalho',
-      tema: 'Golpes: Caiu? Veja o que Fazer',
-      emojis: '⏳💸'
+      emojis: '⏳💸📱🚨'
+    },
+
+    { 
+      titulo: 'OFERTA DE TRABALHO FALSA!', 
+      texto: 'Você recebeu uma proposta de emprego irrecusável, a empresa parecia moderna e confiável, então por que não passar informações pessoais?', 
+      passos: -3, 
+      efeitoTexto: 'VOLTE -3 CASAS', 
+      conselho: 'Desconfie de ofertas de emprego fáceis demais e pesquise sobre a empresa em plataformas oficiais antes de fornecer dados pessoais.',
+      emojis: '💼⚠️🛑🚨'
     }
   ]
 };
 
-// Mantendo exportações planas para compatibilidade total com o Guia de Descobertas
 export const bancoCasasVerdes = [
   ...cartasVerdesCategorizadas.academico,
   ...cartasVerdesCategorizadas.internet,

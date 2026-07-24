@@ -1,4 +1,5 @@
 import React from 'react';
+import { renderTextWithTooltips } from '../game/glossary';
 
 export default function MinigameModal({
   minigameAberto, estiloModal, corTema, imagemAvatar, jogadorAtivo, faseMinigame,
@@ -8,7 +9,8 @@ export default function MinigameModal({
   tentativasMemoria, cartasMemoria, indicesVirados, paresEncontrados, cartasReveladas, handleClickCartaMemoria,
   anguloPonteiro,
   perguntasVF, indicePerguntaVF, respostasJogadorVF, responderVF, metaVF, totalVF,
-  getNomeJogadorOuBot, contagemVF
+  getNomeJogadorOuBot, contagemVF,
+  categoriaAtual, dificuldadeAtual
 }) {
   if (!minigameAberto) return null;
 
@@ -78,6 +80,18 @@ export default function MinigameModal({
 
           <h1 style={{ color: '#FFB300', fontSize: '80px', textShadow: '0 0 40px rgba(255, 179, 0, 0.8)', fontStyle: 'italic', textAlign: 'center', margin: '0 0 20px 0', zIndex: 2, letterSpacing: '2px' }}>{tituloIntro}</h1>
           <p style={{ color: '#fff', fontSize: '32px', textAlign: 'center', zIndex: 2, margin: 0 }}>{descIntro}</p>
+          <div style={{ display: 'flex', gap: '20px', marginTop: '30px', zIndex: 2, flexWrap: 'wrap', justifyContent: 'center' }}>
+              <div style={{ backgroundColor: 'rgba(0, 200, 83, 0.12)', border: '2px solid rgba(0, 200, 83, 0.6)', padding: '10px 25px', borderRadius: '30px', backdropFilter: 'blur(5px)' }}>
+                  <span style={{ color: '#69F0AE', fontSize: '20px', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                      📂 {categoriaAtual === 'academico' ? 'Acadêmico' : categoriaAtual === 'internet' ? 'Internet' : 'Trabalho'}
+                  </span>
+              </div>
+              <div style={{ backgroundColor: dificuldadeAtual === 'facil' ? 'rgba(0, 200, 83, 0.12)' : dificuldadeAtual === 'medio' ? 'rgba(255, 179, 0, 0.12)' : 'rgba(244, 67, 54, 0.12)', border: `2px solid ${dificuldadeAtual === 'facil' ? 'rgba(0, 200, 83, 0.6)' : dificuldadeAtual === 'medio' ? 'rgba(255, 179, 0, 0.6)' : 'rgba(244, 67, 54, 0.6)'}`, padding: '10px 25px', borderRadius: '30px', backdropFilter: 'blur(5px)' }}>
+                  <span style={{ color: dificuldadeAtual === 'facil' ? '#69F0AE' : dificuldadeAtual === 'medio' ? '#FFD54F' : '#FF8A80', fontSize: '20px', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                      ⚡ {dificuldadeAtual === 'facil' ? 'Fácil' : dificuldadeAtual === 'medio' ? 'Médio' : 'Difícil'}
+                  </span>
+              </div>
+          </div>
       </div>
 
       {/* CONTEÚDO PRINCIPAL DO MINIGAME */}
@@ -134,7 +148,7 @@ export default function MinigameModal({
                                   <div className="carta-icone-mini" style={{fontSize: '55px', filter: 'drop-shadow(0 5px 5px rgba(0,0,0,0.5))', transition: 'transform 0.3s'}}>{carta.icone}</div>
                                   <h3 style={{color: estaAtiva ? '#00C853' : '#FFB300', margin: 0, fontSize: '28px', fontWeight: '900', textTransform: 'uppercase'}}>{carta.titulo}</h3>
                               </div>
-                              <p style={{color: '#b8c4f0', textAlign: 'center', fontSize: '24px', marginBottom: '30px', flexGrow: 1, lineHeight: '1.5'}}>{carta.texto}</p>
+                              <p style={{color: '#b8c4f0', textAlign: 'center', fontSize: '24px', marginBottom: '30px', flexGrow: 1, lineHeight: '1.5'}}>{renderTextWithTooltips(carta.texto)}</p>
                               <div style={{
                                   backgroundColor: estaAtiva ? 'rgba(0, 200, 83, 0.15)' : 'rgba(244, 67, 54, 0.15)', 
                                   border: estaAtiva ? '2px solid #00C853' : '2px solid #F44336', 
@@ -189,7 +203,7 @@ export default function MinigameModal({
         ) : (
             <>
                 <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', flexShrink: 0 }}>
-                   <img src={imagemAvatar} alt="Avatar" style={{ width: '180px', height: '180px', borderRadius: '50%', objectFit: 'cover', backgroundColor: '#fff', border: `8px solid ${corTema}`, boxShadow: `0 0 30px ${corTema}`, transition: '0.3s' }} />
+                   <img src={imagemAvatar} alt="Avatar" style={{ width: '220px', height: '220px', borderRadius: '50%', objectFit: 'cover', backgroundColor: '#fff', border: `8px solid ${corTema}`, boxShadow: `0 0 30px ${corTema}`, transition: '0.3s' }} />
                     <h3 style={{ marginTop: '20px', color: '#fff', fontWeight: 'bold', fontSize: '22px', letterSpacing: '1px', textShadow: '2px 2px 6px rgba(0,0,0,0.8)' }}>{getNomeJogadorOuBot(0)}</h3>
                 </div>
 
@@ -212,22 +226,22 @@ export default function MinigameModal({
                         ⏱️ 00:{tempoRestante < 10 ? `0${tempoRestante}` : tempoRestante}
                       </div>
                     )}
-                    <h2 style={{ color: corTema, marginBottom: '25px', fontSize: '30px', maxWidth: '85%', lineHeight: '1.2' }}>{textoResultado}</h2>
+                    <h2 style={{ color: corTema, marginBottom: '25px', fontSize: '34px', maxWidth: '85%', lineHeight: '1.2' }}>{textoResultado}</h2>
                     
                     {tipoMinigameAtual === 'quiz' ? (
                        <>
-                         <p style={{ fontSize: '22px', marginBottom: '30px', lineHeight: '1.5', fontWeight: '500' }}>{perguntaAtual?.pergunta}</p>
+                         <p style={{ fontSize: '26px', marginBottom: '30px', lineHeight: '1.5', fontWeight: '500' }}>{perguntaAtual?.pergunta}</p>
                          {faseMinigame !== 'resultado' ? (
                            <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
                              {opcoesEmbaralhadas.map((opcaoObj, index) => (
-                               <button key={index} onClick={() => responderQuiz(opcaoObj)} disabled={faseMinigame !== 'ativo'} style={{ padding: '15px 25px', fontSize: '20px', borderRadius: '10px', cursor: faseMinigame === 'ativo' ? 'pointer' : 'default', backgroundColor: '#2e377f', color: 'white', border: '2px solid white', textAlign: 'left', opacity: faseMinigame === 'ativo' ? 1 : 0.6, transition: '0.2s', boxShadow: '0 4px 8px rgba(0,0,0,0.3)' }}>{opcaoObj.texto}</button>
+                               <button key={index} onClick={() => responderQuiz(opcaoObj)} disabled={faseMinigame !== 'ativo'} style={{ padding: '15px 25px', fontSize: '23px', borderRadius: '10px', cursor: faseMinigame === 'ativo' ? 'pointer' : 'default', backgroundColor: '#2e377f', color: 'white', border: '2px solid white', textAlign: 'left', opacity: faseMinigame === 'ativo' ? 1 : 0.6, transition: '0.2s', boxShadow: '0 4px 8px rgba(0,0,0,0.3)' }}>{opcaoObj.texto}</button>
                              ))}
                            </div>
                          ) : (
                            <div style={{ backgroundColor: 'rgba(255,255,255,0.1)', padding: '25px', borderRadius: '15px', marginTop: '10px' }}>
-                             {estadoResposta !== 'correto' && <h4 style={{ color: '#FFB300', fontSize: '20px', marginBottom: '10px' }}>A resposta correta era: <span style={{color: '#FFF'}}>{perguntaAtual.opcoes[perguntaAtual.respostaCorreta]}</span></h4>}
-                             <h4 style={{ color: corTema, fontSize: '22px', marginBottom: '10px' }}>Explicação:</h4>
-                             <p style={{ fontSize: '20px', lineHeight: '1.5', marginBottom: '30px' }}>{perguntaAtual?.explicacao}</p>
+                             {estadoResposta !== 'correto' && <h4 style={{ color: '#FFB300', fontSize: '22px', marginBottom: '10px' }}>A resposta correta era: <span style={{color: '#FFF'}}>{perguntaAtual.opcoes[perguntaAtual.respostaCorreta]}</span></h4>}
+                             <h4 style={{ color: corTema, fontSize: '24px', marginBottom: '10px' }}>Explicação:</h4>
+                             <p style={{ fontSize: '22px', lineHeight: '1.5', marginBottom: '30px' }}>{perguntaAtual?.explicacao}</p>
                              <button onClick={clicarContinuarJogador} style={{ padding: '15px 30px', backgroundColor: corTema, color: '#1a1f4d', fontSize: '20px', fontWeight: '900', borderRadius: '10px', border: 'none', cursor: 'pointer', width: '100%', boxShadow: '0 5px 0 rgba(0,0,0,0.3)' }}>{estadoResposta === 'correto' ? 'RESGATAR RECOMPENSA 🎁' : 'CONTINUAR CORRIDA'}</button>
                            </div>
                          )}
@@ -235,14 +249,14 @@ export default function MinigameModal({
                     ) : tipoMinigameAtual === 'memoria' ? (
                        <>
                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '25px' }}>
-                             <p style={{ fontSize: '22px', margin: 0, fontWeight: 'bold' }}>Faça a Associação!</p>
-                             <span style={{ fontSize: '24px', fontWeight: 'bold', color: '#F44336' }}>Vidas: {"❤️".repeat(tentativasMemoria)}</span>
+                             <p style={{ fontSize: '26px', margin: 0, fontWeight: 'bold' }}>Faça a Associação!</p>
+                             <span style={{ fontSize: '26px', fontWeight: 'bold', color: '#F44336' }}>Vidas: {"❤️".repeat(tentativasMemoria)}</span>
                          </div>
                          {faseMinigame !== 'resultado' ? (
                              <div style={{ display: 'flex', gap: '30px', width: '100%', justifyContent: 'center' }}>
                                  {/* Coluna Esquerda: Ameaças */}
                                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                                     <h4 style={{ color: '#F44336', fontSize: '22px', fontWeight: 'bold', textAlign: 'center', margin: '0 0 10px 0', textTransform: 'uppercase', borderBottom: '2px solid #F44336', paddingBottom: '8px' }}>⚠️ Ameaças</h4>
+                                     <h4 style={{ color: '#F44336', fontSize: '24px', fontWeight: 'bold', textAlign: 'center', margin: '0 0 10px 0', textTransform: 'uppercase', borderBottom: '2px solid #F44336', paddingBottom: '8px' }}>⚠️ Ameaças</h4>
                                      {cartasMemoria.map((c, i) => ({ ...c, originalIndex: i })).slice(0, cartasMemoria.length / 2).map((c) => {
                                          const i = c.originalIndex;
                                          const isSelected = indicesVirados.includes(i);
@@ -277,7 +291,7 @@ export default function MinigameModal({
                                                  boxShadow: '0 5px 12px rgba(0,0,0,0.4)' 
                                              }}>
                                                  {showContent ? (
-                                                     <div style={{ fontSize: '22px', fontWeight: 'bold', lineHeight: '1.3' }}>{c.texto}</div>
+                                                     <div style={{ fontSize: '24px', fontWeight: 'bold', lineHeight: '1.3' }}>{c.texto}</div>
                                                  ) : (
                                                      <div style={{ fontSize: '26px', fontWeight: 'bold', color: '#F44336', opacity: 0.5 }}>❓</div>
                                                  )}
@@ -288,7 +302,7 @@ export default function MinigameModal({
 
                                  {/* Coluna Direita: Prevenções */}
                                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                                     <h4 style={{ color: '#00C853', fontSize: '22px', fontWeight: 'bold', textAlign: 'center', margin: '0 0 10px 0', textTransform: 'uppercase', borderBottom: '2px solid #00C853', paddingBottom: '8px' }}>🛡️ Prevenções</h4>
+                                     <h4 style={{ color: '#00C853', fontSize: '24px', fontWeight: 'bold', textAlign: 'center', margin: '0 0 10px 0', textTransform: 'uppercase', borderBottom: '2px solid #00C853', paddingBottom: '8px' }}>🛡️ Prevenções</h4>
                                      {cartasMemoria.map((c, i) => ({ ...c, originalIndex: i })).slice(cartasMemoria.length / 2).map((c) => {
                                          const i = c.originalIndex;
                                          const isSelected = indicesVirados.includes(i);
@@ -323,7 +337,7 @@ export default function MinigameModal({
                                                  boxShadow: '0 5px 12px rgba(0,0,0,0.4)' 
                                              }}>
                                                  {showContent ? (
-                                                     <div style={{ fontSize: '22px', fontWeight: 'bold', lineHeight: '1.3' }}>{c.texto}</div>
+                                                     <div style={{ fontSize: '24px', fontWeight: 'bold', lineHeight: '1.3' }}>{c.texto}</div>
                                                  ) : (
                                                      <div style={{ fontSize: '26px', fontWeight: 'bold', color: '#00C853', opacity: 0.5 }}>❓</div>
                                                  )}
@@ -334,8 +348,8 @@ export default function MinigameModal({
                              </div>
                          ) : (
                             <div style={{ backgroundColor: 'rgba(255,255,255,0.1)', padding: '25px', borderRadius: '15px', marginTop: '10px' }}>
-                                <h4 style={{ color: corTema, fontSize: '24px', marginBottom: '15px' }}>{estadoResposta === 'correto' ? 'Excelente memória e associação!' : 'As suas chances acabaram!'}</h4>
-                                <p style={{ fontSize: '20px', lineHeight: '1.5', marginBottom: '40px' }}>A chave da segurança é ligar a ameaça cibernética à atitude preventiva correta.</p>
+                                <h4 style={{ color: corTema, fontSize: '26px', marginBottom: '15px' }}>{estadoResposta === 'correto' ? 'Excelente memória e associação!' : 'As suas chances acabaram!'}</h4>
+                                <p style={{ fontSize: '22px', lineHeight: '1.5', marginBottom: '40px' }}>A chave da segurança é ligar a ameaça cibernética à atitude preventiva correta.</p>
                                 <button onClick={clicarContinuarJogador} style={{ padding: '15px 30px', backgroundColor: corTema, color: '#1a1f4d', fontSize: '20px', fontWeight: '900', borderRadius: '10px', border: 'none', cursor: 'pointer', width: '100%', boxShadow: '0 5px 0 rgba(0,0,0,0.3)' }}>{estadoResposta === 'correto' ? 'RESGATAR RECOMPENSA 🎁' : 'CONTINUAR CORRIDA'}</button>
                             </div>
                          )}

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 
 import imgLogo from '../assets/logo.png';
 import { bancoCasasVerdes, bancoCasasVermelhas } from '../game/gameData';
+import { renderTextWithTooltips } from '../game/glossary';
 
 import imgAvatar1 from '../assets/player_masc_1_neutro.png';
 import imgAvatar2 from '../assets/player_fem_1_neutro.png';
@@ -18,25 +19,18 @@ import imgFase4 from '../assets/arte_fase_4.png';
 
 // Importações Adicionais para Histórico e Segredos
 import VictoryScreen from '../components/VictoryScreen';
-import imgPrimeiraArte from '../assets/primeira_arte_segurança_em_jogo.png';
-import imgBomGaroto from '../assets/cody_catware_bom_garoto.png';
-import imgBrincando from '../assets/cody_catware_brincando.png';
 
 const AVATARES = [imgAvatar1, imgAvatar2, imgAvatar3, imgAvatar4];
 const ARTES_FASES = [imgFase1, imgFase2, imgFase3, imgFase4];
 
 const TABULEIROS = [
-    { id: 1, nome: "Nível 1 - Acadêmico", tema: "Autenticação, Backup, Boatos, Celulares e Tablets, Privacidade, Redes Sociais", dificuldade: "Fácil", descricao: "Foco em compartilhamento básico de informações e os primeiros passos na vida digital acadêmica." },
-    { id: 2, nome: "Nível 2 - Internet", tema: "Banco via Internet, Comércio via Internet, Redes, Furto de Celular, Golpes: Não se Deixe Enganar, Golpes: Evite Fraudes", dificuldade: "Médio", descricao: "Foco em entretenimento, compras online e armadilhas complexas nas redes sociais e aplicativos." },
-    { id: 3, nome: "Nível 3 - Trabalho", tema: "Trabalho, Computadores, Códigos Maliciosos, Proteção de Dados, Vazamento de Dados, Golpes: Caiu? Veja o que Fazer", dificuldade: "Difícil", descricao: "Foco em responsabilidade corporativa, e-mails falsos, ataques direcionados e segurança no trabalho." },
-    { id: 4, nome: "Nível 4 - O Desafio Final", tema: "Todos os Temas da Cartilha (Privacidade, Autenticação, Golpes, etc.)", dificuldade: "Muito Difícil", descricao: "Engloba todos os temas anteriores simultaneamente, exigindo alta complexidade e domínio das mecânicas." }
+    { id: 1, nome: "Nível 1 - Acadêmico", tema: "Acadêmico e Internet", dificuldade: "Fácil", descricao: "Foco em compartilhamento básico de informações e os primeiros passos na vida digital acadêmica." },
+    { id: 2, nome: "Nível 2 - Internet", tema: "Internet, Acadêmico e Trabalho", dificuldade: "Médio", descricao: "Foco em entretenimento, compras online e armadilhas complexas nas redes sociais e aplicativos." },
+    { id: 3, nome: "Nível 3 - Trabalho", tema: "Trabalho e Internet", dificuldade: "Difícil", descricao: "Foco em responsabilidade corporativa, e-mails falsos, ataques direcionados e segurança no trabalho." },
+    { id: 4, nome: "Nível 4 - O Desafio Final", tema: "Internet, Acadêmico e Trabalho", dificuldade: "Muito Difícil", descricao: "Engloba todos os temas anteriores simultaneamente, exigindo alta complexidade e domínio das mecânicas." }
 ];
 
-const ARTES_SECRETAS = [
-    { key: 'hero', nome: 'Primeira Arte do Jogo', img: imgPrimeiraArte, descricao: 'A primeira arte conceitual criada para o jogo Segurança em Jogo!', faseLiberacao: 2 },
-    { key: 'catware', nome: 'Cody e CatWare - Brincando', img: imgBrincando, descricao: 'Cody e CatWare brincando juntos em harmonia cibernética!', faseLiberacao: 3 },
-    { key: 'cody', nome: 'Cody e CatWare - Bom Garoto', img: imgBomGaroto, descricao: 'Cody e CatWare mostrando que, no fundo, podem ser bons parceiros!', faseLiberacao: 4 }
-];
+
 
 export default function Preparacao() {
     const navigate = useNavigate();
@@ -77,18 +71,10 @@ export default function Preparacao() {
         return localStorage.getItem('debugHabilitado') === 'true';
     });
 
-    const [artesDesbloqueadas, setArtesDesbloqueadas] = useState(() => {
-        const saved = localStorage.getItem('segredos_artes');
-        return saved ? JSON.parse(saved) : [];
-    });
-
-    // Modal Segredos
+    // Modal Códigos
     const [isModalSegredosAberto, setModalSegredosAberto] = useState(false);
     const [segredoCodigo, setSegredoCodigo] = useState('');
     const [segredoMensagem, setSegredoMensagem] = useState({ texto: '', tipo: '' }); // tipo: 'sucesso', 'erro', 'info'
-
-    // Modal Zoom de Arte Secreta
-    const [activeArtZoom, setActiveArtZoom] = useState(null);
 
     // Histórico de Partidas
     const [historicoPartidas, setHistoricoPartidas] = useState(() => {
@@ -108,8 +94,7 @@ export default function Preparacao() {
             });
             if (wonLevel4) return true;
         } catch (e) {}
-        const arts = JSON.parse(localStorage.getItem('segredos_artes')) || [];
-        return arts.includes('cody'); // 'cody' matches level 4 completed
+        return false;
     })();
 
     useEffect(() => {
@@ -184,26 +169,16 @@ export default function Preparacao() {
                 texto: '✅ TODAS AS FASES FORAM LIBERADAS COM SUCESSO!',
                 tipo: 'sucesso'
             });
-        } else if (codigoNormalizado === 'arte1' || codigoNormalizado === 'arte2' || codigoNormalizado === 'arte3') {
-            let keyToUnlock = '';
-            if (codigoNormalizado === 'arte1') keyToUnlock = 'hero';
-            else if (codigoNormalizado === 'arte2') keyToUnlock = 'catware';
-            else if (codigoNormalizado === 'arte3') keyToUnlock = 'cody';
-
-            if (artesDesbloqueadas.includes(keyToUnlock)) {
-                setSegredoMensagem({
-                    texto: 'ℹ️ ESTA ARTE JÁ ESTÁ DESBLOQUEADA!',
-                    tipo: 'info'
-                });
-            } else {
-                const novasArtes = [...artesDesbloqueadas, keyToUnlock];
-                localStorage.setItem('segredos_artes', JSON.stringify(novasArtes));
-                setArtesDesbloqueadas(novasArtes);
-                setSegredoMensagem({
-                    texto: `✅ ARTE CONCEITUAL DESBLOQUEADA!`,
-                    tipo: 'sucesso'
-                });
-            }
+        } else if (codigoNormalizado === 'liberardescobertas') {
+            const todasAsCartasNomes = [
+                ...bancoCasasVerdes.map(c => c.titulo),
+                ...bancoCasasVermelhas.map(c => c.titulo)
+            ];
+            localStorage.setItem('descobertas_seguranca', JSON.stringify(todasAsCartasNomes));
+            setSegredoMensagem({
+                texto: '✅ TODAS AS DESCOBERTAS DO GUIA FORAM LIBERADAS!',
+                tipo: 'sucesso'
+            });
         } else {
             setSegredoMensagem({
                 texto: '❌ CÓDIGO INVÁLIDO. TENTE NOVAMENTE!',
@@ -213,28 +188,107 @@ export default function Preparacao() {
         setSegredoCodigo('');
     };
 
+    // Dados auxiliares
+    const emojisFase = ['🎒', '🌐', '💼', '⚔️'];
+    const coresDificuldade = { 'Fácil': '#00C853', 'Médio': '#FFB300', 'Difícil': '#FF6D00', 'Muito Difícil': '#F44336' };
+
+    // Definição dos botões do navbar
+    const navButtons = [
+        { id: 'partida', icon: '▶️', bg: 'linear-gradient(135deg, #3B82F6, #2563EB)', shadow: 'rgba(59,130,246,0.4)', title: 'Nova Partida', subtitle: 'Comece uma aventura', color: '#3B82F6' },
+        { id: 'descobertas', icon: '📖', bg: 'linear-gradient(135deg, #00C853, #009624)', shadow: 'rgba(0,200,83,0.3)', title: 'Guia', subtitle: 'Aprenda e descubra', color: '#00C853' },
+        { id: 'historico', icon: '📊', bg: 'linear-gradient(135deg, #9B59B6, #7D3C98)', shadow: 'rgba(155,89,182,0.3)', title: 'Histórico', subtitle: 'Veja seu progresso', color: '#9B59B6' },
+        { id: 'codigos', icon: '🔑', bg: 'linear-gradient(135deg, #FF9800, #E65100)', shadow: 'rgba(255,152,0,0.3)', title: 'Códigos', subtitle: 'Códigos especiais', color: '#FF9800' },
+    ];
+
     return (
-        <div style={{ backgroundColor: '#1a1f4d', height: '100vh', width: '100vw', display: 'flex', flexDirection: 'column', color: '#fff', fontFamily: 'sans-serif', overflow: 'hidden', position: 'relative' }}>
+        <div style={{ backgroundColor: '#0d1137', height: '100vh', width: '100vw', display: 'flex', flexDirection: 'column', color: '#fff', fontFamily: "'Segoe UI', sans-serif", overflow: 'hidden', position: 'relative' }}>
 
             <style>{`
-         @keyframes fadeInOverlay { from { opacity: 0; } to { opacity: 1; } }
-         @keyframes slideFadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-         @keyframes scaleUp { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-         
-         .seta-nav {
-             background: rgba(0,0,0,0.5); border: 2px solid #FFB300; color: #FFB300; font-size: 40px; 
-             width: 60px; height: 60px; border-radius: 50%; display: flex; justify-content: center; alignItems: center;
-             cursor: pointer; transition: all 0.2s; z-index: 20;
-         }
-         .seta-nav:hover { background: #FFB300; color: #1a1f4d; transform: scale(1.1); }
-         
-         .timeline-item { cursor: pointer; transition: all 0.3s; }
-         .timeline-item:hover { transform: scale(1.1); }
+                @keyframes fadeInOverlay { from { opacity: 0; } to { opacity: 1; } }
+                @keyframes slideFadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+                @keyframes scaleUp { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+                @keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 15px rgba(255,179,0,0.25); } 50% { box-shadow: 0 0 30px rgba(255,179,0,0.55); } }
 
-         .input-segredos::placeholder {
-             color: rgba(255,255,255,0.4);
-         }
-      `}</style>
+                .nav-btn {
+                    display: flex;
+                    align-items: center;
+                    gap: 16px;
+                    padding: 14px 24px;
+                    border-radius: 20px;
+                    border: 2px solid transparent;
+                    background: rgba(255,255,255,0.03);
+                    cursor: pointer;
+                    transition: all 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+                    color: #fff;
+                    font-family: inherit;
+                    outline: none;
+                    white-space: nowrap;
+                    flex-shrink: 0;
+                }
+                .nav-btn:hover {
+                    background: rgba(255,255,255,0.08);
+                    border-color: rgba(255,255,255,0.15);
+                    transform: translateY(-2px);
+                }
+                .nav-btn:active {
+                    transform: translateY(0) scale(0.97);
+                }
+                .nav-btn.active {
+                    border-color: var(--nav-color);
+                    background: linear-gradient(135deg, color-mix(in srgb, var(--nav-color) 18%, transparent), color-mix(in srgb, var(--nav-color) 5%, transparent));
+                    box-shadow: 0 0 18px color-mix(in srgb, var(--nav-color) 20%, transparent);
+                }
+
+                .phase-icon-wrap {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    cursor: pointer;
+                    transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+                    user-select: none;
+                }
+                .phase-icon-wrap:hover {
+                    transform: translateY(-5px) scale(1.05);
+                }
+
+                .input-codigos::placeholder {
+                    color: rgba(255,255,255,0.4);
+                }
+
+                .iniciar-btn {
+                    transition: all 0.2s !important;
+                }
+                .iniciar-btn:hover:not(:disabled) {
+                    transform: translateY(-3px) !important;
+                    box-shadow: 0 12px 0 #009624, 0 15px 30px rgba(0,200,83,0.3) !important;
+                }
+                .iniciar-btn:active:not(:disabled) {
+                    transform: translateY(2px) !important;
+                    box-shadow: 0 4px 0 #009624 !important;
+                }
+
+                .profile-nav-btn {
+                    display: flex;
+                    align-items: center;
+                    gap: 14px;
+                    padding: 8px 20px 8px 8px;
+                    border-radius: 18px;
+                    border: 2px solid rgba(0,200,83,0.25);
+                    background: rgba(0,200,83,0.06);
+                    cursor: pointer;
+                    transition: all 0.25s;
+                    color: #fff;
+                    font-family: inherit;
+                    outline: none;
+                    flex-shrink: 0;
+                }
+                .profile-nav-btn:hover {
+                    background: rgba(0,200,83,0.15);
+                    border-color: #00C853;
+                    transform: translateY(-2px);
+                    box-shadow: 0 0 15px rgba(0,200,83,0.2);
+                }
+            `}</style>
 
             {/* TRANSIÇÃO DE ENTRADA DO JOGO */}
             {isTransitioning && (
@@ -263,7 +317,6 @@ export default function Preparacao() {
                         <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#FFB300', textTransform: 'uppercase', letterSpacing: '2px' }}>
                             PREPARANDO PARTIDA...
                         </div>
-                        
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', textAlign: 'center' }}>
                             <h2 style={{ color: '#fff', fontSize: '32px', margin: 0, fontWeight: 'bold' }}>
                                 <span style={{ color: '#FFB300' }}>Nível:</span> {currentTab.id}
@@ -272,10 +325,9 @@ export default function Preparacao() {
                                 {currentTab.nome.split(" - ")[1] || currentTab.nome}
                             </h1>
                             <h3 style={{ color: '#fff', fontSize: '24px', margin: 0, fontWeight: 'bold', lineHeight: '1.4' }}>
-                                <span style={{ color: '#FFB300' }}>Tema:</span> {currentTab.tema}
+                                <span style={{ color: '#FFB300' }}>Categorias:</span> {currentTab.tema}
                             </h3>
                         </div>
-
                         <div style={{ backgroundColor: 'rgba(0, 200, 83, 0.15)', border: '2px solid #00C853', padding: '10px 30px', borderRadius: '20px', marginTop: '10px', boxShadow: '0 0 15px rgba(0,200,83,0.3)' }}>
                             <span style={{ color: '#00C853', fontSize: '20px', fontWeight: 'bold', textTransform: 'uppercase' }}>Dificuldade: {currentTab.dificuldade}</span>
                         </div>
@@ -286,7 +338,7 @@ export default function Preparacao() {
             {/* MODAL FULLSCREEN DO GUIA DE SOBREVIVÊNCIA */}
             {modalDescoberta && (
                 <div onClick={() => setModalDescoberta(null)} style={{ position: 'absolute', top: 0, left: 0, width: '100vw', height: '100vh', backgroundColor: 'rgba(0,0,0,0.85)', zIndex: 5000, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', cursor: 'pointer' }}>
-                    <div onClick={(e) => e.stopPropagation()} style={{ display: 'flex', alignItems: 'center', gap: '40px', maxWidth: '1200px', width: '95%', animation: 'scaleUp 0.3s cubic-bezier(0.25, 1, 0.5, 1)' }}>
+                    <div onClick={(e) => e.stopPropagation()} style={{ display: 'flex', alignItems: 'center', gap: '40px', maxWidth: modalDescoberta.tipo === 'vermelho' ? '1400px' : '1200px', width: '95%', animation: 'scaleUp 0.3s cubic-bezier(0.25, 1, 0.5, 1)' }}>
                         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', flexShrink: 0 }}>
                             <img src={avatarSelecionado !== null ? AVATARES[avatarSelecionado] : AVATARES[0]} alt="Avatar" style={{ width: '220px', height: '220px', borderRadius: '50%', objectFit: 'cover', backgroundColor: '#fff', border: `8px solid ${modalDescoberta.tipo === 'verde' ? '#00C853' : '#F44336'}`, boxShadow: `0 0 40px ${modalDescoberta.tipo === 'verde' ? '#00C853' : '#F44336'}` }} />
                             <h3 style={{ marginTop: '20px', color: '#fff', fontWeight: 'bold', fontSize: '20px', letterSpacing: '0.5px', textShadow: '2px 2px 5px rgba(0,0,0,0.8)' }}>SEU AVATAR</h3>
@@ -296,23 +348,8 @@ export default function Preparacao() {
                                 <div style={{ backgroundColor: '#FFB300', color: '#1a1f4d', padding: '5px 15px', borderRadius: '20px', fontWeight: '900', fontSize: '14px', marginBottom: '20px', textTransform: 'uppercase' }}>DESCOBERTA DO GUIA</div>
                                 <h2 style={{ color: modalDescoberta.tipo === 'verde' ? '#00C853' : '#F44336', marginBottom: '20px', fontSize: '28px', textTransform: 'uppercase', textAlign: 'center', letterSpacing: '1px' }}>{modalDescoberta.titulo}</h2>
                                 { (modalDescoberta.tipo === 'verde' || modalDescoberta.tipo === 'vermelho') ? (
-                                    <div style={{
-                                        width: '100%',
-                                        height: '200px',
-                                        background: 'linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.08))',
-                                        border: '2px solid rgba(255,255,255,0.15)',
-                                        borderRadius: '16px',
-                                        display: 'flex',
-                                        justifyContent: 'center',
-                                        alignItems: 'center',
-                                        marginBottom: '20px',
-                                        boxShadow: 'inset 0 0 20px rgba(255,255,255,0.05)',
-                                        userSelect: 'none'
-                                    }}>
-                                        <span style={{
-                                            fontSize: '90px',
-                                            filter: 'drop-shadow(0 10px 15px rgba(0,0,0,0.3))'
-                                        }}>
+                                    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', margin: '20px 0', userSelect: 'none' }}>
+                                        <span style={{ fontSize: '110px', letterSpacing: '12px', filter: 'drop-shadow(0 10px 15px rgba(0,0,0,0.3))' }}>
                                             {modalDescoberta.emojis || (modalDescoberta.tipo === 'verde' ? '🛡️✅' : '⚠️🚨')}
                                         </span>
                                     </div>
@@ -321,7 +358,7 @@ export default function Preparacao() {
                                         <span style={{ color: '#ccc', fontSize: '18px' }}>🖼️ IMAGEM DA CENA</span>
                                     </div>
                                 )}
-                                <p style={{ fontSize: '20px', lineHeight: '1.5', marginBottom: '30px', textAlign: 'center', padding: '0 20px' }}>{modalDescoberta.texto}</p>
+                                <p style={{ fontSize: '20px', lineHeight: '1.5', marginBottom: '30px', textAlign: 'center', padding: '0 20px' }}>{renderTextWithTooltips(modalDescoberta.texto)}</p>
                                 <div style={{ backgroundColor: modalDescoberta.tipo === 'verde' ? '#00C853' : '#F44336', color: 'white', padding: '15px 30px', borderRadius: '10px', fontSize: '22px', fontWeight: 'bold', textAlign: 'center', textTransform: 'uppercase', width: '80%', boxShadow: '0 4px 10px rgba(0,0,0,0.3)' }}>
                                     {modalDescoberta.efeitoTexto}
                                 </div>
@@ -330,7 +367,7 @@ export default function Preparacao() {
                         {modalDescoberta.tipo === 'vermelho' && (
                             <div style={{ width: '280px', backgroundColor: 'rgba(30, 25, 60, 0.95)', border: '2px solid #F44336', borderRadius: '15px', padding: '25px', display: 'flex', flexDirection: 'column', boxShadow: '0 10px 20px rgba(0,0,0,0.5)', flexShrink: 0 }}>
                                 <h3 style={{ color: '#FFB300', fontSize: '16px', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '15px', textTransform: 'uppercase' }}><span style={{ fontSize: '20px' }}>💡</span> CONSELHO:</h3>
-                                <p style={{ color: '#e0e0e0', fontSize: '15px', lineHeight: '1.6', flex: 1 }}>{modalDescoberta.conselho}</p>
+                                <p style={{ color: '#e0e0e0', fontSize: '15px', lineHeight: '1.6', flex: 1 }}>{renderTextWithTooltips(modalDescoberta.conselho)}</p>
                             </div>
                         )}
                     </div>
@@ -338,242 +375,306 @@ export default function Preparacao() {
                 </div>
             )}
 
-            {/* CABEÇALHO CENTRALIZADO */}
-            <div style={{ backgroundColor: '#0a0f32', padding: '15px 30px', display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottom: '4px solid #FFB300', flexShrink: 0, zIndex: 10 }}>
 
-                {/* LOGO E PERFIL DO USUÁRIO (ESQUERDA) */}
-                <div style={{ width: '320px', display: 'flex', alignItems: 'center', gap: '20px' }}>
+            {/* ===================== NAVBAR SUPERIOR - SEMPRE VISÍVEL ===================== */}
+            <div style={{
+                backgroundColor: 'rgba(8,12,45,0.95)',
+                backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
+                padding: '20px 40px',
+                display: 'flex', alignItems: 'center',
+                justifyContent: 'space-between',
+                borderBottom: '1px solid rgba(255,179,0,0.2)',
+                flexShrink: 0, zIndex: 10
+            }}>
+                {/* LOGO (sempre visível, canto esquerdo) */}
+                <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-start', alignItems: 'center' }}>
                     <img
-                        src={imgLogo} alt="Segurança em Jogo" onClick={() => setMostrarConfirmacaoSair(true)}
-                        style={{ height: '50px', objectFit: 'contain', cursor: 'pointer', transition: 'all 0.3s', filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.5))' }}
-                        onMouseOver={(e) => { e.currentTarget.style.transform = 'scale(1.05)'; e.currentTarget.style.filter = 'drop-shadow(0 0 15px rgba(255, 179, 0, 0.6))'; }}
-                        onMouseOut={(e) => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.filter = 'drop-shadow(0 4px 6px rgba(0,0,0,0.5))'; }}
+                        src={imgLogo} alt="Segurança em Jogo"
+                        onClick={() => setMostrarConfirmacaoSair(true)}
+                        style={{
+                            height: '75px', objectFit: 'contain', cursor: 'pointer',
+                            transition: 'all 0.3s',
+                            filter: 'drop-shadow(0 3px 6px rgba(0,0,0,0.5))'
+                        }}
+                        onMouseOver={(e) => { e.currentTarget.style.transform = 'scale(1.07)'; e.currentTarget.style.filter = 'drop-shadow(0 0 15px rgba(255,179,0,0.5))'; }}
+                        onMouseOut={(e) => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.filter = 'drop-shadow(0 3px 6px rgba(0,0,0,0.5))'; }}
                     />
-                    <div onClick={() => setModalPerfilAberto(true)} style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer', transition: 'transform 0.2s' }} onMouseOver={e => e.currentTarget.style.transform = 'scale(1.03)'} onMouseOut={e => e.currentTarget.style.transform = 'scale(1)'}>
-                        <img src={avatarSelecionado !== null ? AVATARES[avatarSelecionado] : AVATARES[0]} alt="Perfil" style={{ width: '50px', height: '50px', borderRadius: '50%', border: '3px solid #00C853', objectFit: 'cover', backgroundColor: '#fff', boxShadow: '0 0 10px rgba(0, 200, 83, 0.5)' }} />
-                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                            <span style={{ fontSize: '9px', color: '#aaa', textTransform: 'uppercase', fontWeight: 'bold' }}>JOGADOR</span>
-                            <span style={{ fontSize: '14px', color: '#fff', fontWeight: 'bold', whiteSpace: 'nowrap' }}>{nomeJogador || 'Definir Perfil'}</span>
-                        </div>
-                    </div>
                 </div>
 
-                {/* NAVEGAÇÃO (CENTRO) */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                    <button onClick={() => setAbaAtiva('partida')} style={{
-                        backgroundColor: abaAtiva === 'partida' ? '#FFB300' : 'rgba(255, 255, 255, 0.05)',
-                        color: abaAtiva === 'partida' ? '#1a1f4d' : '#fff',
-                        border: abaAtiva === 'partida' ? '3px solid #fff' : '2px solid rgba(255, 255, 255, 0.2)',
-                        borderRadius: '12px', padding: '10px 22px', fontSize: '16px', fontWeight: '900',
-                        cursor: 'pointer', textTransform: 'uppercase', transition: 'all 0.2s ease-in-out',
-                        boxShadow: abaAtiva === 'partida' ? '0 0 15px rgba(255,179,0,0.5)' : 'none',
-                        transform: abaAtiva === 'partida' ? 'scale(1.05)' : 'scale(1)'
-                    }}
-                        onMouseOver={(e) => {
-                            if (abaAtiva !== 'partida') {
-                                e.currentTarget.style.backgroundColor = 'rgba(255, 179, 0, 0.1)';
-                                e.currentTarget.style.borderColor = '#FFB300';
-                                e.currentTarget.style.color = '#FFB300';
-                            }
-                        }}
-                        onMouseOut={(e) => {
-                            if (abaAtiva !== 'partida') {
-                                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
-                                e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.2)';
-                                e.currentTarget.style.color = '#fff';
-                            }
-                        }}
-                    >Nova Partida</button>
+                {/* BOTÕES DE NAVEGAÇÃO */}
+                <div style={{ display: 'flex', gap: '20px', justifyContent: 'center', alignItems: 'center' }}>
+                    {navButtons.map(btn => {
+                        const isActive = (btn.id === 'codigos') ? false : abaAtiva === btn.id;
+                        return (
+                            <button
+                                key={btn.id}
+                                className={`nav-btn${isActive ? ' active' : ''}`}
+                                style={{ '--nav-color': btn.color }}
+                                onClick={() => {
+                                    if (btn.id === 'codigos') {
+                                        setModalSegredosAberto(true);
+                                    } else if (btn.id === 'historico') {
+                                        setAbaAtiva('historico');
+                                        setHistoricoPartidas(JSON.parse(localStorage.getItem('historicoPartidas')) || []);
+                                    } else {
+                                        setAbaAtiva(btn.id);
+                                    }
+                                }}
+                            >
+                                <div style={{
+                                    width: '56px', height: '56px', borderRadius: '16px', flexShrink: 0,
+                                    background: btn.bg,
+                                    display: 'flex', justifyContent: 'center', alignItems: 'center',
+                                    fontSize: '28px', boxShadow: `0 3px 10px ${btn.shadow}`
+                                }}>{btn.icon}</div>
+                                <div style={{ textAlign: 'left' }}>
+                                    <div style={{ fontWeight: 900, fontSize: '18px', textTransform: 'uppercase', letterSpacing: '0.4px', lineHeight: '1.2' }}>{btn.title}</div>
+                                    <div style={{ fontSize: '13px', color: isActive ? 'rgba(255,255,255,0.7)' : 'rgba(255,255,255,0.35)', marginTop: '2px', fontWeight: '500' }}>{btn.subtitle}</div>
+                                </div>
+                            </button>
+                        );
+                    })}
 
-                    <button onClick={() => setAbaAtiva('descobertas')} style={{
-                        backgroundColor: abaAtiva === 'descobertas' ? '#00C853' : 'rgba(255, 255, 255, 0.05)',
-                        color: abaAtiva === 'descobertas' ? '#1a1f4d' : '#fff',
-                        border: abaAtiva === 'descobertas' ? '3px solid #fff' : '2px solid rgba(255, 255, 255, 0.2)',
-                        borderRadius: '12px', padding: '10px 22px', fontSize: '16px', fontWeight: '900',
-                        cursor: 'pointer', textTransform: 'uppercase', transition: 'all 0.2s ease-in-out',
-                        boxShadow: abaAtiva === 'descobertas' ? '0 0 15px rgba(0,200,83,0.5)' : 'none',
-                        transform: abaAtiva === 'descobertas' ? 'scale(1.05)' : 'scale(1)'
-                    }}
-                        onMouseOver={(e) => {
-                            if (abaAtiva !== 'descobertas') {
-                                e.currentTarget.style.backgroundColor = 'rgba(0, 200, 83, 0.1)';
-                                e.currentTarget.style.borderColor = '#00C853';
-                                e.currentTarget.style.color = '#00C853';
-                            }
-                        }}
-                        onMouseOut={(e) => {
-                            if (abaAtiva !== 'descobertas') {
-                                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
-                                e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.2)';
-                                e.currentTarget.style.color = '#fff';
-                            }
-                        }}
-                    >Guia de Descobertas</button>
-
-                    <button onClick={() => {
-                        setAbaAtiva('historico');
-                        setHistoricoPartidas(JSON.parse(localStorage.getItem('historicoPartidas')) || []);
-                    }} style={{
-                        backgroundColor: abaAtiva === 'historico' ? '#9B59B6' : 'rgba(255, 255, 255, 0.05)',
-                        color: abaAtiva === 'historico' ? '#1a1f4d' : '#fff',
-                        border: abaAtiva === 'historico' ? '3px solid #fff' : '2px solid rgba(255, 255, 255, 0.2)',
-                        borderRadius: '12px', padding: '10px 22px', fontSize: '16px', fontWeight: '900',
-                        cursor: 'pointer', textTransform: 'uppercase', transition: 'all 0.2s ease-in-out',
-                        boxShadow: abaAtiva === 'historico' ? '0 0 15px rgba(155,89,182,0.5)' : 'none',
-                        transform: abaAtiva === 'historico' ? 'scale(1.05)' : 'scale(1)'
-                    }}
-                        onMouseOver={(e) => {
-                            if (abaAtiva !== 'historico') {
-                                e.currentTarget.style.backgroundColor = 'rgba(155, 89, 182, 0.1)';
-                                e.currentTarget.style.borderColor = '#9B59B6';
-                                e.currentTarget.style.color = '#9B59B6';
-                            }
-                        }}
-                        onMouseOut={(e) => {
-                            if (abaAtiva !== 'historico') {
-                                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
-                                e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.2)';
-                                e.currentTarget.style.color = '#fff';
-                            }
-                        }}
-                    >Histórico</button>
-
-                    <button onClick={() => setModalSegredosAberto(true)} style={{
-                        backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                        color: '#FFB300',
-                        border: '2px solid #FFB300',
-                        borderRadius: '12px', padding: '10px 22px', fontSize: '16px', fontWeight: '900',
-                        cursor: 'pointer', textTransform: 'uppercase', transition: 'all 0.2s ease-in-out',
-                        boxShadow: '0 0 10px rgba(255,179,0,0.2)'
-                    }}
-                        onMouseOver={(e) => {
-                            e.currentTarget.style.backgroundColor = '#FFB300';
-                            e.currentTarget.style.color = '#1a1f4d';
-                            e.currentTarget.style.boxShadow = '0 0 20px rgba(255,179,0,0.6)';
-                        }}
-                        onMouseOut={(e) => {
-                            e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
-                            e.currentTarget.style.color = '#FFB300';
-                            e.currentTarget.style.boxShadow = '0 0 10px rgba(255,179,0,0.2)';
-                        }}
-                    >Segredos 🔐</button>
-
+                    {/* BOTÃO CONCLUSÃO (só se completou) */}
                     {hasCompletedGame && (
-                        <button onClick={() => {
-                            setCelebrationStartWithDialogue(false);
-                            setMostrarCelebracao(true);
-                        }} style={{
-                            backgroundColor: 'rgba(0, 200, 83, 0.15)',
-                            color: '#00C853',
-                            border: '2px solid #00C853',
-                            borderRadius: '12px', padding: '10px 22px', fontSize: '16px', fontWeight: '900',
-                            cursor: 'pointer', textTransform: 'uppercase', transition: 'all 0.2s ease-in-out',
-                            boxShadow: '0 0 10px rgba(0,200,83,0.3)',
-                            transform: 'scale(1)'
-                        }}
-                            onMouseOver={(e) => {
-                                e.currentTarget.style.backgroundColor = '#00C853';
-                                e.currentTarget.style.color = '#1a1f4d';
-                                e.currentTarget.style.boxShadow = '0 0 20px rgba(0,200,83,0.6)';
-                            }}
-                            onMouseOut={(e) => {
-                                e.currentTarget.style.backgroundColor = 'rgba(0, 200, 83, 0.15)';
-                                e.currentTarget.style.color = '#00C853';
-                                e.currentTarget.style.boxShadow = '0 0 10px rgba(0,200,83,0.3)';
-                            }}
-                        >Conclusão 🏆</button>
+                        <button
+                            className="nav-btn"
+                            style={{ '--nav-color': '#00C853', borderColor: 'rgba(0,200,83,0.25)', background: 'rgba(0,200,83,0.06)' }}
+                            onClick={() => { setCelebrationStartWithDialogue(false); setMostrarCelebracao(true); }}
+                        >
+                            <div style={{
+                                width: '56px', height: '56px', borderRadius: '16px', flexShrink: 0,
+                                background: 'linear-gradient(135deg, #FFD700, #FFA000)',
+                                display: 'flex', justifyContent: 'center', alignItems: 'center',
+                                fontSize: '28px', boxShadow: '0 3px 10px rgba(255,215,0,0.4)'
+                            }}>🏆</div>
+                            <div style={{ textAlign: 'left' }}>
+                                <div style={{ fontWeight: 900, fontSize: '18px', textTransform: 'uppercase', letterSpacing: '0.4px', lineHeight: '1.2', color: '#00C853' }}>Conclusão</div>
+                                <div style={{ fontSize: '13px', color: '#69F0AE', marginTop: '2px', fontWeight: '500' }}>Sua conquista final</div>
+                            </div>
+                        </button>
                     )}
                 </div>
 
-                {/* ESPAÇO PARA EQUILÍBRIO (DIREITA) */}
-                <div style={{ width: '320px' }}></div>
+                {/* BOTÃO PERFIL / AVATAR (direita) */}
+                <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+                    <button className="profile-nav-btn" onClick={() => setModalPerfilAberto(true)}>
+                        <img
+                            src={avatarSelecionado !== null ? AVATARES[avatarSelecionado] : AVATARES[0]}
+                            alt="Avatar"
+                            style={{
+                                width: '54px', height: '54px', borderRadius: '50%',
+                                objectFit: 'cover', backgroundColor: '#2e377f',
+                                border: '2px solid #00C853'
+                            }}
+                        />
+                        <div style={{ textAlign: 'left' }}>
+                            <div style={{ fontWeight: 900, fontSize: '18px', textTransform: 'uppercase', letterSpacing: '0.3px', lineHeight: '1.2' }}>
+                                {nomeJogador || 'Perfil'}
+                            </div>
+                            <div style={{ fontSize: '13px', color: 'rgba(0,200,83,0.7)', marginTop: '2px', fontWeight: '500' }}>
+                                Editar avatar
+                            </div>
+                        </div>
+                    </button>
+                </div>
             </div>
 
+
+            {/* ===================== ÁREA DE CONTEÚDO ===================== */}
+
+            {/* ABA: NOVA PARTIDA */}
             {abaAtiva === 'partida' && (
-                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', position: 'relative' }}>
-                    {/* Arte de Fundo Fullscreen */}
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden' }}>
+
+                    {/* ARTE DE FUNDO - com overlay mais leve */}
                     <div style={{
-                        position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 1,
-                        backgroundImage: `linear-gradient(to top, rgba(10, 15, 50, 0.85) 0%, rgba(10, 15, 50, 0.2) 40%, rgba(10, 15, 50, 0.4) 100%), url('${ARTES_FASES[tabuleiroSelecionado]}')`,
+                        position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 0,
+                        backgroundImage: `linear-gradient(to top, rgba(13,17,55,0.85) 0%, rgba(13,17,55,0.3) 35%, rgba(13,17,55,0.25) 55%, rgba(13,17,55,0.45) 100%), url('${ARTES_FASES[tabuleiroSelecionado]}')`,
                         backgroundSize: 'cover', backgroundPosition: 'center', transition: 'background-image 0.5s ease-in-out'
                     }}></div>
 
-                    <button className="seta-nav" style={{ position: 'absolute', left: '40px', top: '50%', transform: 'translateY(-50%)', zIndex: 10 }} onClick={() => mudarFase(-1)}>◀</button>
-
-                    <div key={animKey} style={{ zIndex: 5, flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', animation: 'slideFadeIn 0.4s ease-out', padding: '20px' }}>
+                    {/* CONTEÚDO CENTRAL */}
+                    <div style={{
+                        flex: 1, zIndex: 5,
+                        display: 'flex', flexDirection: 'column',
+                        alignItems: 'center', justifyContent: 'center',
+                        padding: '20px 20px 35px 20px',
+                        gap: '22px'
+                    }}>
+                        {/* Título "Selecione a Fase" */}
                         <div style={{
-                            backgroundColor: 'rgba(10, 15, 50, 0.75)',
-                            border: '2px solid rgba(255,255,255,0.15)',
-                            backdropFilter: 'blur(10px)',
-                            borderRadius: '24px',
-                            padding: '30px 40px',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                            width: '420px',
-                            maxWidth: '90%',
-                            boxShadow: '0 15px 40px rgba(0,0,0,0.6)',
-                            gap: '12px'
+                            background: 'rgba(10,15,50,0.6)',
+                            backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
+                            border: '1.5px solid rgba(255,255,255,0.1)',
+                            borderRadius: '14px',
+                            padding: '10px 32px'
                         }}>
-                            <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#aaa' }}>
-                                Dificuldade: <span style={{ color: currentTab.dificuldade === 'Fácil' ? '#00C853' : currentTab.dificuldade === 'Médio' ? '#FFB300' : '#F44336' }}>{currentTab.dificuldade.toLowerCase()}</span>
-                            </div>
-                            <div style={{ fontSize: '20px', fontWeight: 'bold', color: '#FFB300', marginTop: '10px', textTransform: 'uppercase', letterSpacing: '1px' }}>
-                                Nível: {currentTab.id}
-                            </div>
-                            <h1 style={{ fontSize: '32px', margin: '0', color: '#fff', fontWeight: '900', textTransform: 'uppercase', letterSpacing: '1px', textShadow: '0 2px 8px rgba(0,0,0,0.8)' }}>
-                                {currentTab.nome.split(" - ")[1] || currentTab.nome}
-                            </h1>
-                            <h3 style={{ fontSize: '18px', color: '#FFB300', margin: '10px 0 0 0', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                                Tema: {currentTab.tema}
-                            </h3>
+                            <span style={{ fontSize: '16px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '3px', color: 'rgba(255,255,255,0.5)' }}>
+                                Selecione a Fase
+                            </span>
                         </div>
-                    </div>
 
-                    <button className="seta-nav" style={{ position: 'absolute', right: '40px', top: '50%', transform: 'translateY(-50%)', zIndex: 10 }} onClick={() => mudarFase(1)}>▶</button>
-
-                    <div style={{ zIndex: 10, display: 'flex', justifyContent: 'center', marginBottom: '40px' }}>
-                        <button
-                            onClick={iniciarPartida}
-                            disabled={isSelectedFaseLocked}
-                            style={{
-                                backgroundColor: isSelectedFaseLocked ? '#555' : '#00C853',
-                                color: isSelectedFaseLocked ? '#aaa' : '#1a1f4d',
-                                fontSize: '26px', fontWeight: '900', border: 'none', borderRadius: '15px', padding: '20px 60px',
-                                cursor: isSelectedFaseLocked ? 'not-allowed' : 'pointer',
-                                boxShadow: isSelectedFaseLocked ? '0 8px 0 #333' : '0 8px 0 #009624',
-                                transition: 'all 0.2s', textTransform: 'uppercase'
-                            }}>
-                            {isSelectedFaseLocked ? 'FASE BLOQUEADA 🔒' : 'INICIAR JORNADA 🚀'}
-                        </button>
-                    </div>
-
-                    {/* TIMELINE DE FASES (RODAPÉ) - FICOU MAIOR E MAIS DESTACADA */}
-                    <div style={{ backgroundColor: 'rgba(10, 15, 50, 0.85)', backdropFilter: 'blur(10px)', borderTop: '3px solid rgba(255,179,0,0.5)', zIndex: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px 40px', flexShrink: 0 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', width: '100%', maxWidth: '1000px', justifyContent: 'space-between' }}>
+                        {/* ÍCONES DAS 4 FASES */}
+                        <div style={{
+                            display: 'flex', alignItems: 'center',
+                            background: 'rgba(10,15,50,0.55)',
+                            backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
+                            border: '1.5px solid rgba(255,255,255,0.08)',
+                            borderRadius: '24px',
+                            padding: '28px 40px'
+                        }}>
                             {TABULEIROS.map((tab, idx) => {
                                 const isSelected = tabuleiroSelecionado === idx;
                                 const isLocked = !fasesLiberadas.includes(tab.id);
-                                const emojisFase = ['🎒', '🌐', '💼', '⚔️'];
+
                                 return (
                                     <React.Fragment key={tab.id}>
-                                        <div className="timeline-item" onClick={() => { setTabuleiroSelecionado(idx); setAnimKey(prev => prev + 1); }} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', cursor: 'pointer', opacity: isLocked ? 0.65 : 1 }}>
-                                            <div style={{ width: '80px', height: '80px', borderRadius: '50%', backgroundColor: isSelected ? '#FFB300' : 'rgba(26,31,77,0.6)', border: `4px solid ${isSelected ? '#fff' : 'rgba(255,255,255,0.2)'}`, display: 'flex', justifyContent: 'center', alignItems: 'center', fontSize: '36px', boxShadow: isSelected ? '0 0 30px #FFB300' : 'none', transition: 'all 0.3s' }}>
+                                        <div
+                                            className="phase-icon-wrap"
+                                            onClick={() => { setTabuleiroSelecionado(idx); setAnimKey(prev => prev + 1); }}
+                                            style={{ opacity: isLocked ? 0.5 : 1 }}
+                                        >
+                                            <div style={{
+                                                width: isSelected ? '105px' : '88px',
+                                                height: isSelected ? '105px' : '88px',
+                                                borderRadius: '50%',
+                                                display: 'flex', justifyContent: 'center', alignItems: 'center',
+                                                fontSize: isSelected ? '44px' : '36px',
+                                                background: isSelected
+                                                    ? 'linear-gradient(145deg, #FFB300, #FF8F00)'
+                                                    : 'rgba(26,31,77,0.8)',
+                                                border: isSelected
+                                                    ? '4px solid #fff'
+                                                    : '3px solid rgba(255,255,255,0.15)',
+                                                boxShadow: isSelected
+                                                    ? '0 0 25px rgba(255,179,0,0.5), 0 0 50px rgba(255,179,0,0.15)'
+                                                    : '0 4px 12px rgba(0,0,0,0.3)',
+                                                transition: 'all 0.35s cubic-bezier(0.25, 1, 0.5, 1)',
+                                                animation: isSelected ? 'pulseGlow 2.5s ease-in-out infinite' : 'none'
+                                            }}>
                                                 {isLocked ? '🔒' : emojisFase[idx]}
                                             </div>
-                                            <span style={{ marginTop: '15px', fontSize: '18px', fontWeight: 'bold', color: isSelected ? '#FFB300' : '#aaa', textTransform: 'uppercase' }}>Nível {idx + 1}</span>
+                                            <span style={{
+                                                marginTop: '12px',
+                                                fontSize: isSelected ? '16px' : '13px',
+                                                fontWeight: isSelected ? 900 : 700,
+                                                color: isSelected ? '#FFB300' : 'rgba(255,255,255,0.5)',
+                                                textTransform: 'uppercase',
+                                                letterSpacing: '1px',
+                                                transition: 'all 0.3s'
+                                            }}>
+                                                Fase {idx + 1}
+                                            </span>
                                         </div>
+
+                                        {/* Linha conectora entre fases */}
                                         {idx < TABULEIROS.length - 1 && (
-                                            <div style={{ flex: 1, height: '6px', backgroundColor: idx < tabuleiroSelecionado ? '#FFB300' : 'rgba(255,255,255,0.1)', margin: '0 20px', borderRadius: '4px', transform: 'translateY(-18px)', transition: 'background-color 0.4s' }}></div>
+                                            <div style={{
+                                                width: '60px', height: '4px',
+                                                background: idx < tabuleiroSelecionado
+                                                    ? 'linear-gradient(90deg, #FFB300, #FF8F00)'
+                                                    : 'rgba(255,255,255,0.08)',
+                                                borderRadius: '2px',
+                                                margin: '0 10px',
+                                                transform: 'translateY(-14px)',
+                                                transition: 'background 0.4s'
+                                            }}></div>
                                         )}
                                     </React.Fragment>
                                 );
                             })}
                         </div>
+
+                        {/* CARD DE INFORMAÇÃO DA FASE */}
+                        <div key={animKey} style={{
+                            background: 'rgba(10,15,50,0.7)',
+                            backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)',
+                            border: '1.5px solid rgba(255,255,255,0.1)',
+                            borderRadius: '22px',
+                            padding: '28px 40px',
+                            width: '580px', maxWidth: '92%',
+                            display: 'flex', flexDirection: 'column',
+                            alignItems: 'center', gap: '8px',
+                            animation: 'slideFadeIn 0.35s ease-out',
+                            boxShadow: '0 10px 30px rgba(0,0,0,0.4)'
+                        }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <span style={{ fontSize: '22px', fontWeight: 900, color: '#FFB300', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                                    Nível {currentTab.id}:
+                                </span>
+                                <span style={{ fontSize: '24px', fontWeight: 900, color: '#fff', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                                    {currentTab.nome.split(" - ")[1] || currentTab.nome}
+                                </span>
+                            </div>
+
+                            <p style={{
+                                fontSize: '16px', color: 'rgba(255,255,255,0.6)', lineHeight: '1.6',
+                                textAlign: 'center', margin: '6px 0 10px 0', maxWidth: '500px'
+                            }}>
+                                {currentTab.descricao}
+                            </p>
+
+                            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center' }}>
+                                <div style={{
+                                    background: `${coresDificuldade[currentTab.dificuldade]}18`,
+                                    border: `1.5px solid ${coresDificuldade[currentTab.dificuldade]}`,
+                                    padding: '6px 16px', borderRadius: '20px',
+                                    fontSize: '13px', fontWeight: 800, textTransform: 'uppercase',
+                                    color: coresDificuldade[currentTab.dificuldade],
+                                    letterSpacing: '0.5px'
+                                }}>
+                                    {currentTab.dificuldade}
+                                </div>
+                                <div style={{
+                                    background: 'rgba(255,179,0,0.1)',
+                                    border: '1.5px solid rgba(255,179,0,0.3)',
+                                    padding: '6px 16px', borderRadius: '20px',
+                                    fontSize: '13px', fontWeight: 700, color: '#FFB300',
+                                    letterSpacing: '0.3px'
+                                }}>
+                                    {currentTab.tema}
+                                </div>
+                            </div>
+
+                            {isSelectedFaseLocked && (
+                                <div style={{
+                                    background: 'rgba(244,67,54,0.1)',
+                                    border: '1.5px solid rgba(244,67,54,0.3)',
+                                    borderRadius: '12px',
+                                    padding: '8px 16px',
+                                    fontSize: '12px', color: '#FF8A80',
+                                    fontWeight: 700, textAlign: 'center', marginTop: '4px'
+                                }}>
+                                    🔒 Complete as fases anteriores para desbloquear
+                                </div>
+                            )}
+                        </div>
+
+                        {/* BOTÃO INICIAR */}
+                        <button
+                            className="iniciar-btn"
+                            onClick={iniciarPartida}
+                            disabled={isSelectedFaseLocked}
+                            style={{
+                                backgroundColor: isSelectedFaseLocked ? '#444' : '#00C853',
+                                color: isSelectedFaseLocked ? '#888' : '#0d1137',
+                                fontSize: '26px', fontWeight: '900',
+                                border: 'none', borderRadius: '18px',
+                                padding: '20px 70px',
+                                cursor: isSelectedFaseLocked ? 'not-allowed' : 'pointer',
+                                boxShadow: isSelectedFaseLocked ? '0 7px 0 #333' : '0 7px 0 #009624, 0 12px 30px rgba(0,200,83,0.3)',
+                                textTransform: 'uppercase',
+                                letterSpacing: '1px'
+                            }}
+                        >
+                            {isSelectedFaseLocked ? '🔒 FASE BLOQUEADA' : '🚀 INICIAR JORNADA'}
+                        </button>
                     </div>
                 </div>
             )}
 
+            {/* ABA: GUIA DE DESCOBERTAS */}
             {abaAtiva === 'descobertas' && (
                 <div style={{ flex: 1, padding: '40px', display: 'flex', flexDirection: 'column', alignItems: 'center', overflowY: 'auto' }}>
                     <div style={{ width: '100%', maxWidth: '1200px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderBottom: '2px solid rgba(255,255,255,0.2)', paddingBottom: '20px', marginBottom: '40px' }}>
@@ -600,7 +701,7 @@ export default function Preparacao() {
                                             <span style={{ backgroundColor: isVerde ? 'rgba(0, 200, 83, 0.2)' : 'rgba(244, 67, 54, 0.2)', color: corBorda, padding: '5px 10px', borderRadius: '8px', fontSize: '12px', fontWeight: 'bold', textTransform: 'uppercase' }}>{isVerde ? 'Boa Prática' : 'Ameaça'}</span>
                                         </div>
                                         <h3 style={{ color: '#fff', fontSize: '18px', marginBottom: '15px', lineHeight: '1.3' }}>{carta.titulo}</h3>
-                                        <p style={{ color: '#aaa', fontSize: '14px', lineHeight: '1.5', flex: 1 }}>{carta.texto.substring(0, 80)}...</p>
+                                        <p style={{ color: '#aaa', fontSize: '14px', lineHeight: '1.5', flex: 1 }}>{renderTextWithTooltips(carta.texto.substring(0, 80) + '...')}</p>
                                         <span style={{ color: '#FFB300', fontSize: '12px', marginTop: '15px', fontWeight: 'bold', textTransform: 'uppercase', textAlign: 'center' }}>Clique para Expandir</span>
                                     </div>
                                 );
@@ -617,7 +718,7 @@ export default function Preparacao() {
                 </div>
             )}
 
-            {/* NOVO ABA DE HISTÓRICO DE PARTIDAS */}
+            {/* ABA: HISTÓRICO DE PARTIDAS */}
             {abaAtiva === 'historico' && (
                 <div style={{ flex: 1, padding: '40px', display: 'flex', flexDirection: 'column', alignItems: 'center', overflowY: 'auto' }}>
                     <div style={{ width: '100%', maxWidth: '1200px', borderBottom: '2px solid rgba(255,255,255,0.2)', paddingBottom: '20px', marginBottom: '40px' }}>
@@ -694,7 +795,10 @@ export default function Preparacao() {
                 </div>
             )}
 
-            {/* MODAL DO DETALHE DO HISTÓRICO (VICTORY SCREEN ADAPTADO) */}
+
+            {/* ===================== MODAIS (INALTERADOS) ===================== */}
+
+            {/* MODAL DO DETALHE DO HISTÓRICO */}
             {selectedMatch && (
                 <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', zIndex: 9999 }}>
                     <VictoryScreen
@@ -708,23 +812,22 @@ export default function Preparacao() {
                 </div>
             )}
 
-            {/* MODAL DE SEGREDOS */}
+            {/* MODAL DE CÓDIGOS */}
             {isModalSegredosAberto && (
                 <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', backgroundColor: 'rgba(0,0,0,0.85)', zIndex: 7000, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                    <div style={{ backgroundColor: '#1a1f4d', borderRadius: '20px', border: '4px solid #FFB300', padding: '40px', width: '750px', maxHeight: '90vh', display: 'flex', flexDirection: 'column', alignItems: 'center', boxShadow: '0 15px 40px rgba(255, 179, 0, 0.2)', animation: 'scaleUp 0.3s cubic-bezier(0.25, 1, 0.5, 1)', overflowY: 'auto' }}>
-                        <h2 style={{ fontSize: '32px', color: '#FFB300', margin: '0 0 10px 0', textTransform: 'uppercase', fontWeight: '900', letterSpacing: '1px' }}>🔐 Área Secreta: Segredos</h2>
-                        <p style={{ color: '#ccc', fontSize: '15px', textAlign: 'center', marginBottom: '25px', maxWidth: '600px' }}>Digite códigos secretos para liberar fases ou habilitar ferramentas de desenvolvimento. As artes exclusivas abaixo são desbloqueadas automaticamente ao concluir os níveis correspondentes.</p>
+                    <div style={{ backgroundColor: '#1a1f4d', borderRadius: '20px', border: '4px solid #FFB300', padding: '40px', width: '550px', maxHeight: '90vh', display: 'flex', flexDirection: 'column', alignItems: 'center', boxShadow: '0 15px 40px rgba(255, 179, 0, 0.2)', animation: 'scaleUp 0.3s cubic-bezier(0.25, 1, 0.5, 1)', overflowY: 'auto' }}>
+                        <h2 style={{ fontSize: '32px', color: '#FFB300', margin: '0 0 10px 0', textTransform: 'uppercase', fontWeight: '900', letterSpacing: '1px' }}>Digitar Códigos</h2>
+                        <p style={{ color: '#ccc', fontSize: '15px', textAlign: 'center', marginBottom: '25px', maxWidth: '400px' }}>Digite códigos para acessar ferramentas, atalhos e outras funções especiais.</p>
 
-                        {/* Form de Input */}
-                        <form onSubmit={handleVerificarCodigo} style={{ display: 'flex', gap: '15px', width: '90%', marginBottom: '20px' }}>
+                        <form onSubmit={handleVerificarCodigo} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '20px', width: '80%', marginBottom: '30px' }}>
                             <input
                                 type="text"
                                 value={segredoCodigo}
-                                className="input-segredos"
+                                className="input-codigos"
                                 onChange={(e) => setSegredoCodigo(e.target.value)}
-                                placeholder="Digite o código secreto..."
+                                placeholder="Digite o código..."
                                 style={{
-                                    flex: 1,
+                                    width: '100%',
                                     backgroundColor: 'rgba(255,255,255,0.05)',
                                     border: '2px solid rgba(255,255,255,0.2)',
                                     borderRadius: '12px',
@@ -746,21 +849,32 @@ export default function Preparacao() {
                                     color: '#1a1f4d',
                                     border: 'none',
                                     borderRadius: '12px',
-                                    padding: '0 30px',
+                                    padding: '14px 40px',
                                     fontSize: '18px',
                                     fontWeight: '900',
                                     cursor: 'pointer',
                                     textTransform: 'uppercase',
-                                    transition: 'transform 0.1s'
+                                    transition: 'transform 0.1s, background-color 0.2s',
+                                    width: '60%',
+                                    textAlign: 'center',
+                                    transform: 'scale(1) translateZ(0)',
+                                    backfaceVisibility: 'hidden'
                                 }}
-                                onMouseDown={(e) => e.currentTarget.style.transform = 'scale(0.95)'}
-                                onMouseUp={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                                onMouseDown={(e) => e.currentTarget.style.transform = 'scale(0.95) translateZ(0)'}
+                                onMouseUp={(e) => e.currentTarget.style.transform = 'scale(1) translateZ(0)'}
+                                onMouseOver={(e) => {
+                                    e.currentTarget.style.transform = 'scale(1.05) translateZ(0)';
+                                    e.currentTarget.style.backgroundColor = '#FFC107';
+                                }}
+                                onMouseOut={(e) => {
+                                    e.currentTarget.style.transform = 'scale(1) translateZ(0)';
+                                    e.currentTarget.style.backgroundColor = '#FFB300';
+                                }}
                             >
                                 Confirmar
                             </button>
                         </form>
 
-                        {/* Mensagem de Feedback */}
                         {segredoMensagem.texto && (
                             <div style={{
                                 backgroundColor: segredoMensagem.tipo === 'erro' ? 'rgba(244,67,54,0.15)' : 'rgba(0,200,83,0.15)',
@@ -777,54 +891,6 @@ export default function Preparacao() {
                                 {segredoMensagem.texto}
                             </div>
                         )}
-
-                        {/* Galeria de Artes */}
-                        <h3 style={{ alignSelf: 'flex-start', color: '#fff', fontSize: '20px', fontWeight: '900', borderBottom: '2px solid rgba(255,255,255,0.1)', width: '100%', paddingBottom: '8px', marginBottom: '20px', textTransform: 'uppercase' }}>
-                            🎨 Galeria de Artes Secretas
-                        </h3>
-
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px', width: '100%', marginBottom: '40px' }}>
-                            {ARTES_SECRETAS.map((art) => {
-                                const isUnlocked = artesDesbloqueadas.includes(art.key);
-                                return (
-                                    <div
-                                        key={art.key}
-                                        onClick={isUnlocked ? () => setActiveArtZoom(art) : undefined}
-                                        style={{
-                                            backgroundColor: 'rgba(26,31,77,0.5)',
-                                            border: `2px solid ${isUnlocked ? '#00C853' : 'rgba(255,255,255,0.1)'}`,
-                                            borderRadius: '12px',
-                                            padding: '15px',
-                                            display: 'flex',
-                                            flexDirection: 'column',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            cursor: isUnlocked ? 'pointer' : 'default',
-                                            opacity: isUnlocked ? 1 : 0.5,
-                                            minHeight: '180px',
-                                            textAlign: 'center',
-                                            transition: 'transform 0.2s'
-                                        }}
-                                        onMouseOver={e => { if (isUnlocked) e.currentTarget.style.transform = 'scale(1.05)'; }}
-                                        onMouseOut={e => { if (isUnlocked) e.currentTarget.style.transform = 'scale(1)'; }}
-                                    >
-                                        {isUnlocked ? (
-                                            <>
-                                                <img src={art.img} alt={art.nome} style={{ width: '90px', height: '90px', objectFit: 'contain', marginBottom: '10px', filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.5))' }} />
-                                                <span style={{ fontSize: '14px', fontWeight: 'bold', color: '#fff' }}>{art.nome}</span>
-                                                <span style={{ fontSize: '10px', color: '#00C853', fontWeight: 'bold', textTransform: 'uppercase', marginTop: '5px' }}>Ampliar 🔍</span>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <span style={{ fontSize: '36px', marginBottom: '10px' }}>🔒</span>
-                                                <span style={{ fontSize: '14px', fontWeight: 'bold', color: '#aaa', marginBottom: '5px' }}>Arte Secreta</span>
-                                                <span style={{ fontSize: '11px', color: '#888' }}>Complete a Fase {art.faseLiberacao} para liberar</span>
-                                            </>
-                                        )}
-                                    </div>
-                                );
-                            })}
-                        </div>
 
                         <button
                             onClick={() => {
@@ -853,23 +919,13 @@ export default function Preparacao() {
                                 e.currentTarget.style.color = '#fff';
                             }}
                         >
-                            Fechar Área Secreta
+                            Fechar
                         </button>
                     </div>
                 </div>
             )}
 
-            {/* MODAL ZOOM DE ARTE SECRETA */}
-            {activeArtZoom && (
-                <div onClick={() => setActiveArtZoom(null)} style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', backgroundColor: 'rgba(0,0,0,0.92)', zIndex: 8000, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', cursor: 'pointer' }}>
-                    <div onClick={(e) => e.stopPropagation()} style={{ backgroundColor: '#1a1f4d', border: '4px solid #00C853', borderRadius: '20px', padding: '35px', maxWidth: '1400px', width: '95%', display: 'flex', flexDirection: 'column', alignItems: 'center', animation: 'scaleUp 0.3s cubic-bezier(0.25, 1, 0.5, 1)', cursor: 'default', boxShadow: '0 20px 50px rgba(0,200,83,0.3)' }}>
-                        <h2 style={{ color: '#00C853', fontSize: '32px', margin: '0 0 20px 0', textTransform: 'uppercase', fontWeight: '950', letterSpacing: '1.5px' }}>{activeArtZoom.nome}</h2>
-                        <img src={activeArtZoom.img} alt={activeArtZoom.nome} style={{ width: '100%', maxHeight: '78vh', objectFit: 'contain', backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: '16px', padding: '10px', marginBottom: '25px', border: '2px solid rgba(255,255,255,0.1)' }} />
-                        <p style={{ color: '#eee', fontSize: '20px', lineHeight: '1.6', textAlign: 'center', margin: '0 0 30px 0', maxWidth: '1000px' }}>{activeArtZoom.descricao}</p>
-                        <button onClick={() => setActiveArtZoom(null)} style={{ padding: '16px 60px', backgroundColor: '#00C853', color: '#1a1f4d', fontSize: '18px', fontWeight: '900', border: 'none', borderRadius: '12px', cursor: 'pointer', boxShadow: '0 5px 0 #009624', textTransform: 'uppercase', letterSpacing: '1px' }}>Fechar Visualização</button>
-                    </div>
-                </div>
-            )}
+
 
             {isModalPerfilAberto && (
                 <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', backgroundColor: 'rgba(0,0,0,0.85)', zIndex: 6000, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
@@ -916,7 +972,7 @@ export default function Preparacao() {
                 </div>
             )}
 
-            {/* TELA DE CELEBRACAO FINAL (COMPONENTIZADA) */}
+            {/* TELA DE CELEBRACAO FINAL */}
             <CelebrationModal 
                 isOpen={mostrarCelebracao} 
                 startWithDialogue={celebrationStartWithDialogue}

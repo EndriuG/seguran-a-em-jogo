@@ -26,3 +26,87 @@ button {
 button:hover {
   transform: scale(1.05);
 }
+
+/* =========================================================================
+   GLOSSÁRIO: Tooltip para termos técnicos e em inglês
+   ========================================================================= */
+
+.glossary-term {
+  color: #FFD54F;
+  border-bottom: 1.5px dashed rgba(255, 213, 79, 0.6);
+  cursor: help;
+  position: relative;
+  display: inline;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.glossary-term:hover {
+  color: #FFECB3;
+  border-bottom-color: #FFECB3;
+  z-index: 99999;
+  position: relative;
+}
+
+/* Tooltip container (texto explicativo) */
+.glossary-term::before {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(5px);
+  background: rgba(10, 12, 35, 0.98);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1.5px solid #FFD54F;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.7), 0 0 15px rgba(255, 213, 79, 0.15);
+  white-space: normal;
+  width: max-content;
+  max-width: 320px;
+  overflow-wrap: break-word;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+  z-index: 99999;
+  font-style: normal;
+  letter-spacing: 0.3px;
+}
+
+/* Seta do tooltip apontando para baixo */
+.glossary-term::after {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: #FFD54F;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+  z-index: 99999;
+}
+
+/* Mostrar tooltip no hover */
+.glossary-term:hover::before {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+.glossary-term:hover::after {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Animação de entrada */
+@keyframes tooltipFadeIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(5px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}

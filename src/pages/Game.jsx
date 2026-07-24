@@ -6,6 +6,7 @@ import config from '../game/config';
 import { bancoCartasRecompensa, bancoCasasVerdes, bancoCasasVermelhas, cartasVerdesCategorizadas, cartasVermelhasCategorizadas } from '../game/gameData';
 import { MAPAS } from '../game/mapLayouts';
 import { bancoQuiz, bancoMemoria, bancoVerdadeiroFalso } from '../game/minigamesData';
+import { renderTextWithTooltips } from '../game/glossary';
 
 import VictoryScreen from '../components/VictoryScreen';
 import MinigameModal from '../components/MinigameModal';
@@ -32,6 +33,11 @@ import imgFase1 from '../assets/arte_fase_1.png';
 import imgFase2 from '../assets/arte_fase_2.png';
 import imgFase3 from '../assets/arte_fase_3.png';
 import imgFase4 from '../assets/arte_fase_4.png';
+
+import imgCodyFeliz from '../assets/cody_feliz.png';
+import imgCodyTriste from '../assets/cody_triste.png';
+import imgCatwareFeliz from '../assets/catware_feliz.png';
+import imgCatwareTriste from '../assets/catware_triste.png';
 
 const ARTES_FASES = [imgFase1, imgFase2, imgFase3, imgFase4];
 
@@ -150,6 +156,7 @@ export default function Game() {
 
   const [tipoMinigameAtual, setTipoMinigameAtual] = useState('quiz');
   const [dificuldadeAtual, setDificuldadeAtual] = useState('facil');
+  const [categoriaAtual, setCategoriaAtual] = useState('academico');
   const [perguntaAtual, setPerguntaAtual] = useState(null);
   const [opcoesEmbaralhadas, setOpcoesEmbaralhadas] = useState([]);
 
@@ -203,6 +210,7 @@ export default function Game() {
   }, [codyHelpUsedCards]);
 
   const isCodyExtraMoveRef = useRef(false);
+  const ultimoMinigameRef = useRef(null);
 
   const aumentarSeguranca = (jogadorIndex, valorAdicional) => {
     if (!isSegurancaAtiva) return;
@@ -302,19 +310,7 @@ export default function Game() {
           }
         }
 
-        // Auto-unlock secret art based on completed level:
-        // Level 2 -> hero, Level 3 -> catware, Level 4 -> cody
-        let artKeyToUnlock = '';
-        if (tabuleiroId === 2) artKeyToUnlock = 'hero';
-        else if (tabuleiroId === 3) artKeyToUnlock = 'catware';
-        else if (tabuleiroId === 4) artKeyToUnlock = 'cody';
 
-        if (artKeyToUnlock) {
-          const artes = JSON.parse(localStorage.getItem('segredos_artes')) || [];
-          if (!artes.includes(artKeyToUnlock)) {
-            localStorage.setItem('segredos_artes', JSON.stringify([...artes, artKeyToUnlock]));
-          }
-        }
       }
 
       // Set the next phase to be selected automatically on return
@@ -428,200 +424,278 @@ export default function Game() {
   useEffect(() => {
     if (!gameRef.current) { gameRef.current = new Phaser.Game(config); }
 
-    const handleMinigame = (e) => {
-      if (isGameOverRef.current) return;
-      const idJogador = e.detail ? e.detail.jogador : 0;
-      const isTestCall = e.detail ? e.detail.isTest : false;
+  const selecionarPerguntasVF = (categoria, dificuldade) => {
+    const poolCategoria = bancoVerdadeiroFalso.filter(q => q.categoria === categoria);
+    const poolFacil = poolCategoria.filter(q => q.dificuldade === 'facil');
+    const poolMedio = poolCategoria.filter(q => q.dificuldade === 'medio');
+    const poolDificil = poolCategoria.filter(q => q.dificuldade === 'dificil');
 
-      setJogadorAtivo(idJogador); setMinigameAberto(true); setEstadoResposta('neutro'); setCartaAtivaIndex(null); setIsModoTeste(isTestCall);
-      setEstiloModal({ opacity: 0, transform: 'translateY(50px) scale(0.8)' });
-      setTimeout(() => setEstiloModal({ opacity: 1, transform: 'translateY(0) scale(1)' }), 50);
+    let qtFacil = 0, qtMedio = 0, qtDificil = 0;
+    if (dificuldade === 'facil') {
+      qtMedio = 1;
+      qtFacil = 2;
+    } else if (dificuldade === 'medio') {
+      qtMedio = 2;
+      qtFacil = 1;
+      qtDificil = 1;
+    } else { // dificil
+      qtDificil = 2;
+      qtMedio = 2;
+      qtFacil = 1;
+    }
 
-      const botWinChances = { 1: 40, 2: 55, 3: 70, 4: 85 };
-      setProbabilidadeBot(botWinChances[tabuleiroId] || 50);
+    const shuffle = (array) => [...array].sort(() => 0.5 - Math.random());
+    let shufFacil = shuffle(poolFacil);
+    let shufMedio = shuffle(poolMedio);
+    let shufDificil = shuffle(poolDificil);
 
-      let diffSelecionada = 'facil';
-      if (e.detail?.forceDiff) { diffSelecionada = e.detail.forceDiff; }
-      else {
-        const probs = MAPAS[tabuleiroId].probabilidades;
-        const rand = Math.random() * 100;
-        if (rand < probs.facil) diffSelecionada = 'facil'; else if (rand < probs.facil + probs.medio) diffSelecionada = 'medio'; else diffSelecionada = 'dificil';
-      }
-      setDificuldadeAtual(diffSelecionada);
-
-      let typeSelecionado = 'quiz';
-      if (e.detail?.forceType) { typeSelecionado = e.detail.forceType; }
-      else if (idJogador === 0) {
-        const minigamesDisponiveis = ['quiz', 'memoria', 'vf'];
-        typeSelecionado = minigamesDisponiveis[Math.floor(Math.random() * minigamesDisponiveis.length)];
-      }
-      setTipoMinigameAtual(typeSelecionado);
-
-      // Sorteia categoria com base no tabuleiroId (fase)
-      const sortearCategoriaMinigame = (fase) => {
-        const rand = Math.random() * 100;
-        if (fase === 1) {
-          return 'academico';
-        } else if (fase === 2) {
-          if (rand < 80) return 'internet';
-          return 'academico';
-        } else if (fase === 3) {
-          if (rand < 80) return 'trabalho';
-          return 'internet';
-        } else {
-          if (rand < 33.33) return 'academico';
-          if (rand < 66.66) return 'internet';
-          return 'trabalho';
-        }
-      };
-
-      const categoriaSorteada = sortearCategoriaMinigame(tabuleiroId);
-
-      if (typeSelecionado === 'quiz') {
-        let pool = bancoQuiz.filter(q => q.categoria === categoriaSorteada && q.dificuldade === diffSelecionada);
-        if (pool.length === 0) {
-          pool = bancoQuiz.filter(q => q.categoria === categoriaSorteada);
-        }
-        const sorteio = pool[Math.floor(Math.random() * pool.length)];
-        setPerguntaAtual(sorteio); setOpcoesEmbaralhadas(embaralharOpcoes(sorteio)); setTempoRestante(30);
-      } else if (typeSelecionado === 'memoria') {
-        const pool = bancoMemoria.filter(q => q.categoria === categoriaSorteada);
-        const paresNecessarios = diffSelecionada === 'facil' ? 3 : 4;
-        const paresSorteados = [...pool].sort(() => 0.5 - Math.random()).slice(0, paresNecessarios);
-        let ameacas = [];
-        let prevencoes = [];
-        paresSorteados.forEach((par, index) => {
-          ameacas.push({ idUnique: `A${index}`, texto: par.ameaca, parId: index, tipoCarta: 'ameaca' });
-          prevencoes.push({ idUnique: `S${index}`, texto: par.solucao, parId: index, tipoCarta: 'prevencao' });
-        });
-        const ameacasShuffled = [...ameacas].sort(() => 0.5 - Math.random());
-        const prevencoesShuffled = [...prevencoes].sort(() => 0.5 - Math.random());
-        const cartasBoard = [...ameacasShuffled, ...prevencoesShuffled];
-        setCartasMemoria(cartasBoard);
-        setIndicesVirados([]); setParesEncontrados([]); setCartasReveladas(cartasBoard.map((_, i) => i));
-        setTentativasMemoria(diffSelecionada === 'dificil' ? 1 : 2); setBloquearCliqueMemoria(false); setTempoRestante(45);
-      } else if (typeSelecionado === 'vf') {
-        const pool = bancoVerdadeiroFalso.filter(q => q.categoria === categoriaSorteada);
-        let totalPegar = diffSelecionada === 'medio' ? 4 : (diffSelecionada === 'dificil' ? 5 : 3);
-        setTotalVF(totalPegar); setMetaVF(diffSelecionada === 'medio' ? 3 : (diffSelecionada === 'dificil' ? 4 : 2));
-        setPerguntasVF([...pool].sort(() => 0.5 - Math.random()).slice(0, totalPegar));
-        setIndicePerguntaVF(0); setRespostasJogadorVF([]); setTempoRestante(25);
-        setContagemVF(idJogador === 0 ? 3 : 0);
-      }
-
-      if (idJogador === 0) {
-        setFaseMinigame('apresentacao'); setTimeout(() => { setFaseMinigame('ativo'); }, 3500);
-      } else {
-        setFaseMinigame('roleta_bot'); setAnguloPonteiro(0);
-        setTimeout(() => {
-          const chance = Math.random(); const chanceDecimal = (botWinChances[tabuleiroId] || 50) / 100;
-          const greenDegrees = chanceDecimal * 360;
-          let anguloSorteado = 0; let resultadoFuturo = '';
-          if (chance <= chanceDecimal) {
-            resultadoFuturo = 'correto'; anguloSorteado = greenDegrees > 0 ? (Math.random() * (greenDegrees * 0.8)) + (greenDegrees * 0.1) : 0;
-          } else {
-            resultadoFuturo = 'errado'; const redDegrees = 360 - greenDegrees;
-            anguloSorteado = redDegrees > 0 ? greenDegrees + (Math.random() * (redDegrees * 0.8)) + (redDegrees * 0.1) : greenDegrees;
-          }
-          setAnguloPonteiro(1800 + anguloSorteado);
-          setTimeout(() => {
-            setEstadoResposta(resultadoFuturo); setFaseMinigame('resultado_bot');
-
-            if (resultadoFuturo === 'errado') { reduzirSeguranca(idJogador, 3); }
-
-            setTimeout(() => {
-              if (resultadoFuturo === 'correto') {
-                // FILTRAGEM: No Tabuleiro 1, remove cartas que alteram a segurança digital!
-                let poolRecompensas = bancoCartasRecompensa;
-                if (tabuleiroId === 1) {
-                  poolRecompensas = poolRecompensas.filter(c => !c.movimentos.some(m => m.seguranca !== 0 && m.seguranca !== undefined));
-                }
-
-                const selecionadas = sortearCartasComPeso(poolRecompensas, 2);
-                setCartasSorteadas(selecionadas);
-                setFaseMinigame('escolha_carta');
-                setCartaAtivaIndex(null);
-
-                const choice = Math.floor(Math.random() * 2);
-                setTimeout(() => {
-                  setCartaAtivaIndex(choice);
-                  setTimeout(() => {
-                    fecharTelasEPassarVez(selecionadas[choice], idJogador);
-                  }, 3000);
-                }, 3000);
-              } else {
-                fecharTelasEPassarVez(null, idJogador);
-              }
-            }, 2000); // Mostra o resultado do acerto/erro por 2 segundos e abre escolha ou fecha
-          }, 3000);
-        }, 800);
-      }
+    const selecionadas = [];
+    const pick = (fromList, count) => {
+      const picked = fromList.splice(0, count);
+      selecionadas.push(...picked);
     };
 
-    const handleEventoCasa = (e) => {
-      if (isGameOverRef.current) return;
-      const { jogador, tipo } = e.detail;
-      setJogadorAtivo(jogador); setTipoEvento(tipo); setIsNovaDescoberta(false);
-      let carta;
+    pick(shufFacil, qtFacil);
+    pick(shufMedio, qtMedio);
+    pick(shufDificil, qtDificil);
 
-      // Sorteia categoria com base no tabuleiroId (fase)
-      const sortearCategoria = (fase) => {
-        const rand = Math.random() * 100;
-        if (fase === 1) {
-          return 'academico';
-        } else if (fase === 2) {
-          if (rand < 80) return 'internet';
-          return 'academico';
-        } else if (fase === 3) {
-          if (rand < 80) return 'trabalho';
-          return 'internet';
-        } else {
-          if (rand < 33.33) return 'academico';
-          if (rand < 66.66) return 'internet';
-          return 'trabalho';
-        }
-      };
+    const totalNecessario = qtFacil + qtMedio + qtDificil;
+    if (selecionadas.length < totalNecessario) {
+      const restante = shuffle([...shufFacil, ...shufMedio, ...shufDificil]);
+      const faltam = totalNecessario - selecionadas.length;
+      selecionadas.push(...restante.slice(0, faltam));
+    }
+    return shuffle(selecionadas);
+  };
 
-      const categoriaSorteada = sortearCategoria(tabuleiroId);
+  const selecionarParesMemoria = (categoria, dificuldade) => {
+    const poolCategoria = bancoMemoria.filter(q => q.categoria === categoria);
+    const poolFacil = poolCategoria.filter(q => q.dificuldade === 'facil');
+    const poolMedio = poolCategoria.filter(q => q.dificuldade === 'medio');
+    const poolDificil = poolCategoria.filter(q => q.dificuldade === 'dificil');
 
-      if (tipo === 'verde') {
-        const pool = cartasVerdesCategorizadas[categoriaSorteada] || bancoCasasVerdes;
-        const cartaOriginal = pool[Math.floor(Math.random() * pool.length)];
-        carta = { ...cartaOriginal };
-        setEstadoResposta('correto');
-        if (isSegurancaAtiva) {
-          aumentarSeguranca(jogador, 1);
-        }
-      } else if (tipo === 'vermelho') {
-        const pool = cartasVermelhasCategorizadas[categoriaSorteada] || bancoCasasVermelhas;
-        const cartaOriginal = pool[Math.floor(Math.random() * pool.length)];
-        carta = { ...cartaOriginal };
-        setEstadoResposta('errado');
-        if (isSegurancaAtiva) {
-          reduzirSeguranca(jogador, 3);
-        }
+    let qtFacil = 0, qtMedio = 0, qtDificil = 0;
+    if (dificuldade === 'facil') {
+      qtFacil = 2;
+      qtMedio = 1;
+    } else if (dificuldade === 'medio') {
+      qtFacil = 1;
+      qtMedio = 2;
+      qtDificil = 1;
+    } else { // dificil
+      qtFacil = 1;
+      qtMedio = 1;
+      qtDificil = 2;
+    }
+
+    const shuffle = (array) => [...array].sort(() => 0.5 - Math.random());
+    let shufFacil = shuffle(poolFacil);
+    let shufMedio = shuffle(poolMedio);
+    let shufDificil = shuffle(poolDificil);
+
+    const selecionadas = [];
+    const pick = (fromList, count) => {
+      const picked = fromList.splice(0, count);
+      selecionadas.push(...picked);
+    };
+
+    pick(shufFacil, qtFacil);
+    pick(shufMedio, qtMedio);
+    pick(shufDificil, qtDificil);
+
+    const totalNecessario = qtFacil + qtMedio + qtDificil;
+    if (selecionadas.length < totalNecessario) {
+      const restante = shuffle([...shufFacil, ...shufMedio, ...shufDificil]);
+      const faltam = totalNecessario - selecionadas.length;
+      selecionadas.push(...restante.slice(0, faltam));
+    }
+    return shuffle(selecionadas);
+  };
+
+  const handleMinigame = (e) => {
+    if (isGameOverRef.current) return;
+    const idJogador = e.detail ? e.detail.jogador : 0;
+    const isTestCall = e.detail ? e.detail.isTest : false;
+
+    setJogadorAtivo(idJogador); setMinigameAberto(true); setEstadoResposta('neutro'); setCartaAtivaIndex(null); setIsModoTeste(isTestCall);
+    setEstiloModal({ opacity: 0, transform: 'translateY(50px) scale(0.8)' });
+    setTimeout(() => setEstiloModal({ opacity: 1, transform: 'translateY(0) scale(1)' }), 50);
+
+    const winChance = MAPAS[tabuleiroId].botWinChance;
+    setProbabilidadeBot(winChance);
+
+    const sortearCategoria = (fase) => {
+      const probs = MAPAS[fase].categoriasProb;
+      const rand = Math.random() * 100;
+      if (rand < probs.academico) return 'academico';
+      if (rand < probs.academico + probs.internet) return 'internet';
+      return 'trabalho';
+    };
+
+    const sortearDificuldade = (fase) => {
+      const probs = MAPAS[fase].dificuldadesProb;
+      const rand = Math.random() * 100;
+      if (rand < probs.facil) return 'facil';
+      if (rand < probs.facil + probs.medio) return 'medio';
+      return 'dificil';
+    };
+
+    let diffSelecionada = 'facil';
+    if (e.detail?.forceDiff) { diffSelecionada = e.detail.forceDiff; }
+    else {
+      diffSelecionada = sortearDificuldade(tabuleiroId);
+    }
+    setDificuldadeAtual(diffSelecionada);
+
+    let typeSelecionado = 'quiz';
+    if (e.detail?.forceType) { typeSelecionado = e.detail.forceType; }
+    else if (idJogador === 0) {
+      let minigamesDisponiveis = ['quiz', 'memoria', 'vf'];
+      if (ultimoMinigameRef.current === 'quiz') {
+        minigamesDisponiveis = ['memoria', 'vf'];
       }
+      typeSelecionado = minigamesDisponiveis[Math.floor(Math.random() * minigamesDisponiveis.length)];
+      ultimoMinigameRef.current = typeSelecionado;
+    }
+    setTipoMinigameAtual(typeSelecionado);
 
-      if (jogador === 0) {
-        if (tipo === 'verde') setEstatisticas(prev => ({ ...prev, verdes: prev.verdes + 1 }));
-        else if (tipo === 'vermelho') setEstatisticas(prev => ({ ...prev, vermelhas: prev.vermelhas + 1 }));
+    const categoriaSorteada = sortearCategoria(tabuleiroId);
+    setCategoriaAtual(categoriaSorteada);
 
-        const descobertasSalvas = JSON.parse(localStorage.getItem('descobertas_seguranca')) || [];
-        if (!descobertasSalvas.includes(carta.titulo)) {
-          localStorage.setItem('descobertas_seguranca', JSON.stringify([...descobertasSalvas, carta.titulo]));
-          setIsNovaDescoberta(true);
-        }
+    if (typeSelecionado === 'quiz') {
+      let pool = bancoQuiz.filter(q => q.categoria === categoriaSorteada && q.dificuldade === diffSelecionada);
+      if (pool.length === 0) {
+        pool = bancoQuiz.filter(q => q.categoria === categoriaSorteada);
       }
+      const sorteio = pool[Math.floor(Math.random() * pool.length)];
+      setPerguntaAtual(sorteio); setOpcoesEmbaralhadas(embaralharOpcoes(sorteio)); setTempoRestante(30);
+    } else if (typeSelecionado === 'memoria') {
+      const paresSorteados = selecionarParesMemoria(categoriaSorteada, diffSelecionada);
+      let ameacas = [];
+      let prevencoes = [];
+      paresSorteados.forEach((par, index) => {
+        ameacas.push({ idUnique: `A${index}`, texto: par.ameaca, parId: index, tipoCarta: 'ameaca' });
+        prevencoes.push({ idUnique: `S${index}`, texto: par.solucao, parId: index, tipoCarta: 'prevencao' });
+      });
+      const ameacasShuffled = [...ameacas].sort(() => 0.5 - Math.random());
+      const prevencoesShuffled = [...prevencoes].sort(() => 0.5 - Math.random());
+      const cartasBoard = [...ameacasShuffled, ...prevencoesShuffled];
+      setCartasMemoria(cartasBoard);
+      setIndicesVirados([]); setParesEncontrados([]); setCartasReveladas(cartasBoard.map((_, i) => i));
+      setTentativasMemoria(diffSelecionada === 'dificil' ? 1 : 2); setBloquearCliqueMemoria(false); setTempoRestante(45);
+    } else if (typeSelecionado === 'vf') {
+      const perguntasSorteadas = selecionarPerguntasVF(categoriaSorteada, diffSelecionada);
+      let totalPegar = perguntasSorteadas.length;
+      setTotalVF(totalPegar); setMetaVF(diffSelecionada === 'medio' ? 3 : (diffSelecionada === 'dificil' ? 4 : 2));
+      setPerguntasVF(perguntasSorteadas);
+      setIndicePerguntaVF(0); setRespostasJogadorVF([]); setTempoRestante(25);
+      setContagemVF(idJogador === 0 ? 3 : 0);
+    }
 
-      setCartaEventoAtual(carta); setEventoCasaTimer(jogador === 0 ? 20 : 4);
-      setEventoOpacity(0);
-      setEventoCasaAberto(true);
-      setEstiloModal({ opacity: 0, transform: 'translateY(50px) scale(0.8)' });
+    if (idJogador === 0) {
+      setFaseMinigame('apresentacao'); setTimeout(() => { setFaseMinigame('ativo'); }, 3500);
+    } else {
+      setFaseMinigame('roleta_bot'); setAnguloPonteiro(0);
       setTimeout(() => {
-        setEventoOpacity(1);
-        setEstiloModal({ opacity: 1, transform: 'translateY(0) scale(1)' });
-      }, 50);
+        const chance = Math.random(); const chanceDecimal = winChance / 100;
+        const greenDegrees = chanceDecimal * 360;
+        let anguloSorteado = 0; let resultadoFuturo = '';
+        if (chance <= chanceDecimal) {
+          resultadoFuturo = 'correto'; anguloSorteado = greenDegrees > 0 ? (Math.random() * (greenDegrees * 0.8)) + (greenDegrees * 0.1) : 0;
+        } else {
+          resultadoFuturo = 'errado'; const redDegrees = 360 - greenDegrees;
+          anguloSorteado = redDegrees > 0 ? greenDegrees + (Math.random() * (redDegrees * 0.8)) + (redDegrees * 0.1) : greenDegrees;
+        }
+        setAnguloPonteiro(1800 + anguloSorteado);
+        setTimeout(() => {
+          setEstadoResposta(resultadoFuturo); setFaseMinigame('resultado_bot');
+
+          if (resultadoFuturo === 'errado') { reduzirSeguranca(idJogador, 3); }
+
+          setTimeout(() => {
+            if (resultadoFuturo === 'correto') {
+              // FILTRAGEM: No Tabuleiro 1, remove cartas que alteram a segurança digital!
+              let poolRecompensas = bancoCartasRecompensa;
+              if (tabuleiroId === 1) {
+                poolRecompensas = poolRecompensas.filter(c => !c.movimentos.some(m => m.seguranca !== 0 && m.seguranca !== undefined));
+              }
+
+              const selecionadas = sortearCartasComPeso(poolRecompensas, 2);
+              setCartasSorteadas(selecionadas);
+              setFaseMinigame('escolha_carta');
+              setCartaAtivaIndex(null);
+
+              const choice = Math.floor(Math.random() * 2);
+              setTimeout(() => {
+                setCartaAtivaIndex(choice);
+                setTimeout(() => {
+                  fecharTelasEPassarVez(selecionadas[choice], idJogador);
+                }, 3000);
+              }, 3000);
+            } else {
+              fecharTelasEPassarVez(null, idJogador);
+            }
+          }, 2000); // Mostra o resultado do acerto/erro por 2 segundos e abre escolha ou fecha
+        }, 3000);
+      }, 800);
+    }
+  };
+
+  const handleEventoCasa = (e) => {
+    if (isGameOverRef.current) return;
+    const { jogador, tipo } = e.detail;
+    setJogadorAtivo(jogador); setTipoEvento(tipo); setIsNovaDescoberta(false);
+    let carta;
+
+    // Sorteia categoria com base no tabuleiroId (fase)
+    const sortearCategoria = (fase) => {
+      const probs = MAPAS[fase].categoriasProb;
+      const rand = Math.random() * 100;
+      if (rand < probs.academico) return 'academico';
+      if (rand < probs.academico + probs.internet) return 'internet';
+      return 'trabalho';
     };
+
+    const categoriaSorteada = sortearCategoria(tabuleiroId);
+
+    if (tipo === 'verde') {
+      const pool = cartasVerdesCategorizadas[categoriaSorteada] || bancoCasasVerdes;
+      const cartaOriginal = pool[Math.floor(Math.random() * pool.length)];
+      carta = { ...cartaOriginal };
+      setEstadoResposta('correto');
+      if (isSegurancaAtiva) {
+        aumentarSeguranca(jogador, 1);
+      }
+    } else if (tipo === 'vermelho') {
+      const pool = cartasVermelhasCategorizadas[categoriaSorteada] || bancoCasasVermelhas;
+      const cartaOriginal = pool[Math.floor(Math.random() * pool.length)];
+      carta = { ...cartaOriginal };
+      setEstadoResposta('errado');
+      if (isSegurancaAtiva) {
+        reduzirSeguranca(jogador, 3);
+      }
+    }
+
+    if (jogador === 0) {
+      if (tipo === 'verde') setEstatisticas(prev => ({ ...prev, verdes: prev.verdes + 1 }));
+      else if (tipo === 'vermelho') setEstatisticas(prev => ({ ...prev, vermelhas: prev.vermelhas + 1 }));
+
+      const descobertasSalvas = JSON.parse(localStorage.getItem('descobertas_seguranca')) || [];
+      if (!descobertasSalvas.includes(carta.titulo)) {
+        localStorage.setItem('descobertas_seguranca', JSON.stringify([...descobertasSalvas, carta.titulo]));
+        setIsNovaDescoberta(true);
+      }
+    }
+
+    setCartaEventoAtual(carta); setEventoCasaTimer(jogador === 0 ? 20 : 4);
+    setEventoOpacity(0);
+    setEventoCasaAberto(true);
+    setEstiloModal({ opacity: 0, transform: 'translateY(50px) scale(0.8)' });
+    setTimeout(() => {
+      setEventoOpacity(1);
+      setEstiloModal({ opacity: 1, transform: 'translateY(0) scale(1)' });
+    }, 50);
+  };
 
     const gerenciarFimDeMovimento = (e) => {
       if (isCodyExtraMoveRef.current) {
@@ -836,7 +910,6 @@ export default function Game() {
     if (tamanhoDado === 8) { reduzirSeguranca(0, 1); }
 
     const intervaloDado = setInterval(() => {
-      //Math.floor((Math.random() * tamanhoDado) * 0) + 10;
       const numeroAleatorio = Math.floor(Math.random() * tamanhoDado) + 1;
       setTextoDado(`Rolando ${nomeDado}... ${numeroAleatorio}`);
       setDadoVisual(prev => ({ ...prev, numero: numeroAleatorio }));
@@ -844,7 +917,8 @@ export default function Game() {
       tempoDecorrido += 100;
       if (tempoDecorrido >= 1000) {
         clearInterval(intervaloDado);
-        const passosFinais = Math.floor(Math.random() * tamanhoDado) + 1;
+        //MUDA O NUMERO DO DADO AQUI
+        const passosFinais = Math.floor(Math.random() * tamanhoDado) + 100;
         setTextoDado(`Você tirou ${passosFinais}!`);
         setDadoVisual(prev => ({ ...prev, numero: passosFinais, finalizado: true }));
 
@@ -976,6 +1050,12 @@ export default function Game() {
   else if (estadoResposta === 'errado' || estadoResposta === 'tempo_esgotado') { corTema = '#F44336'; imagemAvatar = mappedAvatars[jogadorAtivo].t; textoResultado = jogadorAtivo === 0 ? 'OPS! DESAFIO FALHOU.' : `❌ ${getNomeJogadorOuBot(jogadorAtivo)} ERROU!`; }
 
   const isPlayerTurn = !isGameOverRef.current && turnoAtual === 1 && !minigameAberto && !eventoCasaAberto && !mostrarBannerRodada && !isRodadaGlobal && !isPhaserAnimatingRef.current && !mostrarAlertaVazamento && !isGamePausado;
+
+  const personagemEvento = (cartaEventoAtual && cartaEventoAtual.titulo) ? ((cartaEventoAtual.titulo.charCodeAt(0) % 2 === 0) ? 'cody' : 'catware') : 'cody';
+  const imgPersonagem = (tipoEvento === 'verde')
+    ? (personagemEvento === 'cody' ? imgCodyFeliz : imgCatwareTriste)
+    : (personagemEvento === 'cody' ? imgCodyTriste : imgCatwareFeliz);
+  const nomePersonagem = personagemEvento === 'cody' ? 'Cody' : 'CatWare';
 
   return (
     <div style={{ backgroundColor: '#2e377f', height: '100vh', width: '100vw', color: 'white', display: 'flex', flexDirection: 'column', overflow: 'hidden', position: 'relative' }}>
@@ -1176,31 +1256,32 @@ export default function Game() {
         </div>
       )}
 
-      <MinigameModal
+        <MinigameModal
         minigameAberto={minigameAberto} estiloModal={estiloModal} corTema={corTema} imagemAvatar={imagemAvatar} jogadorAtivo={jogadorAtivo} faseMinigame={faseMinigame}
         tipoMinigameAtual={tipoMinigameAtual} probabilidadeBot={probabilidadeBot} cartasSorteadas={cartasSorteadas} cartaAtivaIndex={cartaAtivaIndex} clicarCartaJogador={clicarCartaJogador}
         perguntaAtual={perguntaAtual} tempoRestante={tempoRestante} textoResultado={textoResultado} opcoesEmbaralhadas={opcoesEmbaralhadas} responderQuiz={responderQuiz} estadoResposta={estadoResposta} clicarContinuarJogador={clicarContinuarJogador}
         tentativasMemoria={tentativasMemoria} cartasMemoria={cartasMemoria} indicesVirados={indicesVirados} paresEncontrados={paresEncontrados} cartasReveladas={cartasReveladas} handleClickCartaMemoria={handleClickCartaMemoria}
         anguloPonteiro={anguloPonteiro} perguntasVF={perguntasVF} indicePerguntaVF={indicePerguntaVF} respostasJogadorVF={respostasJogadorVF} responderVF={responderVF} metaVF={metaVF} totalVF={totalVF}
         getNomeJogadorOuBot={getNomeJogadorOuBot} contagemVF={contagemVF}
+        categoriaAtual={categoriaAtual} dificuldadeAtual={dificuldadeAtual}
       />
 
       {eventoCasaAberto && cartaEventoAtual && (
         <div onClick={podeContinuarEvento ? aceitarEventoCasa : undefined} style={{ position: 'absolute', top: 0, left: 0, width: '100vw', height: '100vh', backgroundColor: 'rgba(0,0,0,0.85)', zIndex: 1000, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', cursor: podeContinuarEvento ? 'pointer' : 'default', opacity: eventoOpacity, transition: 'opacity 0.4s ease-in-out' }}>
           {jogadorAtivo === 0 ? (
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '20px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: (tipoEvento === 'verde' || tipoEvento === 'vermelho') ? '60px' : '40px', maxWidth: (tipoEvento === 'verde' || tipoEvento === 'vermelho') ? '1400px' : '1200px', width: '95%', opacity: estiloModal.opacity, transform: estiloModal.transform, transition: 'all 0.5s cubic-bezier(0.25, 1, 0.5, 1)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: (tipoEvento === 'verde' || tipoEvento === 'vermelho') ? '60px' : '40px', maxWidth: (tipoEvento === 'verde' || tipoEvento === 'vermelho') ? '1600px' : '1200px', width: '95%', opacity: estiloModal.opacity, transform: estiloModal.transform, transition: 'all 0.5s cubic-bezier(0.25, 1, 0.5, 1)' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', flexShrink: 0 }}>
                   <img src={imagemAvatar} alt="Avatar" style={{ width: (tipoEvento === 'verde' || tipoEvento === 'vermelho') ? '250px' : '220px', height: (tipoEvento === 'verde' || tipoEvento === 'vermelho') ? '250px' : '220px', borderRadius: '50%', objectFit: 'cover', backgroundColor: '#fff', border: `${(tipoEvento === 'verde' || tipoEvento === 'vermelho') ? '12px' : '8px'} solid ${corTema}`, boxShadow: `0 0 ${(tipoEvento === 'verde' || tipoEvento === 'vermelho') ? '60px' : '40px'} ${corTema}`, transition: 'all 0.3s' }} />
                   <h3 style={{ marginTop: '20px', color: '#fff', fontWeight: 'bold', fontSize: (tipoEvento === 'verde' || tipoEvento === 'vermelho') ? '26px' : '20px', letterSpacing: '0.5px', textShadow: '2px 2px 5px rgba(0,0,0,0.8)' }}>{nomeHumano}</h3>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', flex: 1, backgroundColor: '#1a1f4d', borderRadius: '15px', border: `4px solid ${corTema}`, overflow: 'hidden', boxShadow: '0 8px 24px rgba(0,0,0,0.5)' }}>
                   {(tipoEvento === 'verde' || tipoEvento === 'vermelho') && (
-                    <div style={{ display: 'flex', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.3)', padding: '10px 15px', borderBottom: `2px solid rgba(255,255,255,0.1)` }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.3)', padding: '10px 15px', borderBottom: `2px solid rgba(255,255,255,0.1)` }}>
                       <div style={{ display: 'flex', gap: '8px' }}>
-                        <div style={{ width: '15px', height: '15px', borderRadius: '50%', backgroundColor: '#FF5F56' }}></div>
-                        <div style={{ width: '15px', height: '15px', borderRadius: '50%', backgroundColor: '#FFBD2E' }}></div>
                         <div style={{ width: '15px', height: '15px', borderRadius: '50%', backgroundColor: '#27C93F' }}></div>
+                        <div style={{ width: '15px', height: '15px', borderRadius: '50%', backgroundColor: '#FFBD2E' }}></div>
+                        <div style={{ width: '15px', height: '15px', borderRadius: '50%', backgroundColor: '#FF5F56' }}></div>
                       </div>
                     </div>
                   )}
@@ -1211,38 +1292,34 @@ export default function Game() {
                     {isNovaDescoberta && (<div style={{ backgroundColor: '#FFB300', color: '#1a1f4d', padding: '5px 15px', borderRadius: '20px', fontWeight: '900', fontSize: '14px', marginBottom: '10px', textTransform: 'uppercase', boxShadow: '0 0 20px rgba(255, 179, 0, 0.8)', animation: 'pulseRed 1s infinite alternate', border: '2px solid #fff' }}>🌟 NOVA DESCOBERTA REGISTRADA NO GUIA!</div>)}
                     <h2 style={{ color: corTema, marginBottom: '20px', marginTop: isNovaDescoberta ? '0' : '20px', fontSize: (tipoEvento === 'verde' || tipoEvento === 'vermelho') ? '38px' : '26px', textTransform: 'uppercase', textAlign: 'center', letterSpacing: '1px' }}>{cartaEventoAtual.titulo}</h2>
                     { (tipoEvento === 'verde' || tipoEvento === 'vermelho') ? (
-                      <div style={{
-                        width: '100%',
-                        height: '220px',
-                        background: 'linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.08))',
-                        border: '2px solid rgba(255,255,255,0.15)',
-                        borderRadius: '16px',
-                        display: 'flex',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        marginBottom: '20px',
-                        boxShadow: 'inset 0 0 20px rgba(255,255,255,0.05)',
-                        userSelect: 'none'
-                      }}>
-                        <span style={{
-                          fontSize: '96px',
-                          filter: 'drop-shadow(0 10px 15px rgba(0,0,0,0.3))',
-                          animation: 'floatIcon 3s ease-in-out infinite'
-                        }}>
-                          {cartaEventoAtual.emojis || (tipoEvento === 'verde' ? '🛡️✅' : '⚠️🚨')}
-                        </span>
+                      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', margin: '20px 0', userSelect: 'none' }}>
+                        <span style={{ fontSize: '110px', letterSpacing: '12px', filter: 'drop-shadow(0 10px 15px rgba(0,0,0,0.3))', animation: 'floatIcon 3s ease-in-out infinite' }}>{cartaEventoAtual.emojis || (tipoEvento === 'verde' ? '🛡️✅' : '⚠️🚨')}</span>
                       </div>
                     ) : (
                       <div style={{ width: '100%', height: '220px', backgroundColor: 'rgba(255,255,255,0.05)', border: '2px dashed rgba(255,255,255,0.2)', borderRadius: '12px', display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: '20px' }}><span style={{ color: '#ccc', fontSize: '18px' }}>🖼️ IMAGEM DA CENA</span></div>
                     )}
-                    <p style={{ fontSize: (tipoEvento === 'verde' || tipoEvento === 'vermelho') ? '24px' : '18px', lineHeight: '1.5', marginBottom: '25px', textAlign: 'center', padding: (tipoEvento === 'verde' || tipoEvento === 'vermelho') ? '0 40px' : '0 20px' }}>{cartaEventoAtual.texto}</p>
+                    <p style={{ fontSize: (tipoEvento === 'verde' || tipoEvento === 'vermelho') ? '24px' : '18px', lineHeight: '1.5', marginBottom: '25px', textAlign: 'center', padding: (tipoEvento === 'verde' || tipoEvento === 'vermelho') ? '0 40px' : '0 20px' }}>{renderTextWithTooltips(cartaEventoAtual.texto)}</p>
                     <div style={{ backgroundColor: corTema, color: 'white', padding: (tipoEvento === 'verde' || tipoEvento === 'vermelho') ? '20px 40px' : '15px 30px', borderRadius: '10px', fontSize: (tipoEvento === 'verde' || tipoEvento === 'vermelho') ? '28px' : '22px', fontWeight: 'bold', textAlign: 'center', textTransform: 'uppercase', width: '80%', boxShadow: '0 4px 10px rgba(0,0,0,0.3)' }}>{cartaEventoAtual.efeitoTexto}</div>
                   </div>
                 </div>
                 {tipoEvento === 'vermelho' && (
-                  <div style={{ width: '350px', backgroundColor: 'rgba(30, 25, 60, 0.95)', border: '2px solid #F44336', borderRadius: '15px', padding: '25px', display: 'flex', flexDirection: 'column', boxShadow: '0 10px 20px rgba(0,0,0,0.5)', flexShrink: 0 }}>
-                    <h3 style={{ color: '#FFB300', fontSize: '22px', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '15px', textTransform: 'uppercase' }}><span style={{ fontSize: '24px' }}>💡</span> CONSELHO:</h3>
-                    <p style={{ color: '#e0e0e0', fontSize: '20px', lineHeight: '1.6', flex: 1 }}>{cartaEventoAtual.conselho}</p>
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '20px', width: '350px', flexShrink: 0 }}>
+                    {/* 1. Conselho */}
+                    <div style={{ width: '100%', backgroundColor: 'rgba(30, 25, 60, 0.95)', border: '2px solid #F44336', borderRadius: '15px', padding: '25px', display: 'flex', flexDirection: 'column', boxShadow: '0 10px 20px rgba(0,0,0,0.5)' }}>
+                      <h3 style={{ color: '#FFB300', fontSize: '22px', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '15px', textTransform: 'uppercase' }}><span style={{ fontSize: '24px' }}>💡</span> CONSELHO:</h3>
+                      <p style={{ color: '#e0e0e0', fontSize: '20px', lineHeight: '1.6' }}>{renderTextWithTooltips(cartaEventoAtual.conselho)}</p>
+                    </div>
+                    {/* 2. Avatar fora, em baixo do conselho */}
+                    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+                      <img src={imgPersonagem} alt={nomePersonagem} style={{ width: '200px', height: '200px', borderRadius: '50%', objectFit: 'cover', backgroundColor: '#fff', border: `10px solid ${corTema}`, boxShadow: `0 0 50px ${corTema}`, transition: 'all 0.3s' }} />
+                      <h3 style={{ marginTop: '15px', color: '#fff', fontWeight: 'bold', fontSize: '22px', letterSpacing: '0.5px', textShadow: '2px 2px 5px rgba(0,0,0,0.8)' }}>{nomePersonagem}</h3>
+                    </div>
+                  </div>
+                )}
+                {tipoEvento === 'verde' && (
+                  <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', flexShrink: 0 }}>
+                    <img src={imgPersonagem} alt={nomePersonagem} style={{ width: '250px', height: '250px', borderRadius: '50%', objectFit: 'cover', backgroundColor: '#fff', border: `12px solid ${corTema}`, boxShadow: `0 0 60px ${corTema}`, transition: 'all 0.3s' }} />
+                    <h3 style={{ marginTop: '20px', color: '#fff', fontWeight: 'bold', fontSize: '26px', letterSpacing: '0.5px', textShadow: '2px 2px 5px rgba(0,0,0,0.8)' }}>{nomePersonagem}</h3>
                   </div>
                 )}
               </div>
@@ -1260,11 +1337,11 @@ export default function Game() {
               </div>
               <div style={{ flex: 1, backgroundColor: '#1a1f4d', borderRadius: '20px', border: `5px solid ${corTema}`, overflow: 'hidden', display: 'flex', flexDirection: 'column', boxShadow: '0 15px 40px rgba(0,0,0,0.6)' }}>
                 {(tipoEvento === 'verde' || tipoEvento === 'vermelho') && (
-                  <div style={{ display: 'flex', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.3)', padding: '10px 15px', borderBottom: `2px solid rgba(255,255,255,0.1)` }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.3)', padding: '10px 15px', borderBottom: `2px solid rgba(255,255,255,0.1)` }}>
                     <div style={{ display: 'flex', gap: '8px' }}>
-                      <div style={{ width: '15px', height: '15px', borderRadius: '50%', backgroundColor: '#FF5F56' }}></div>
-                      <div style={{ width: '15px', height: '15px', borderRadius: '50%', backgroundColor: '#FFBD2E' }}></div>
                       <div style={{ width: '15px', height: '15px', borderRadius: '50%', backgroundColor: '#27C93F' }}></div>
+                      <div style={{ width: '15px', height: '15px', borderRadius: '50%', backgroundColor: '#FFBD2E' }}></div>
+                      <div style={{ width: '15px', height: '15px', borderRadius: '50%', backgroundColor: '#FF5F56' }}></div>
                     </div>
                   </div>
                 )}
@@ -1396,7 +1473,7 @@ export default function Game() {
                 {tabuleiroNomeCompleto.split(" - ")[1] || tabuleiroNomeCompleto}
               </h1>
               <h3 style={{ color: '#fff', fontSize: '24px', margin: 0, fontWeight: 'bold', lineHeight: '1.4' }}>
-                <span style={{ color: '#00C853' }}>Tema:</span> {MAPAS[tabuleiroId]?.tema}
+                <span style={{ color: '#00C853' }}>Categorias:</span> {MAPAS[tabuleiroId]?.tema}
               </h3>
             </div>
           </div>
