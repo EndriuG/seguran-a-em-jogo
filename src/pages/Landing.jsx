@@ -1,15 +1,22 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { playBGM, crossfadeBGM, stopBGM, playSFX } from '../audio/audioManager';
 
 import imgLogo from '../assets/logo.png';
 import imgInicioCasas from '../assets/inicio_casas.png';
 import imgInicioPersonagens from '../assets/inicio_personagens.png';
 import PrologueIntroModal from '../components/PrologueIntroModal';
+import VolumeControl from '../components/VolumeControl';
 
 export default function Home() {
   const navigate = useNavigate();
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [showIntroModal, setShowIntroModal] = useState(false);
+
+  // Inicia a BGM da tela inicial (bgm_fase_4) ao montar
+  useEffect(() => {
+    playBGM('landing', { fadeIn: 1200 });
+  }, []);
 
   const hasPlayedBefore = (() => {
     try {
@@ -28,6 +35,7 @@ export default function Home() {
   };
 
   const handleSkipIntro = () => {
+    playSFX('ui_click');
     // Preenche dados default se não estiverem configurados
     if (!localStorage.getItem('savedNomeJogador') || localStorage.getItem('savedNomeJogador').trim() === '') {
       localStorage.setItem('savedNomeJogador', 'Jogador');
@@ -35,6 +43,7 @@ export default function Home() {
     if (localStorage.getItem('savedAvatarJogador') === null) {
       localStorage.setItem('savedAvatarJogador', '0');
     }
+    stopBGM(600);
     navigate('/preparacao');
   };
 
@@ -48,6 +57,8 @@ export default function Home() {
         position: 'relative', overflow: 'hidden', color: 'white', fontFamily: 'sans-serif'
       }}
     >
+      {/* Controle de Volume Flutuante */}
+      <VolumeControl />
       <style>{`
         @keyframes glowPulse {
           0% { box-shadow: 0 0 15px rgba(0, 200, 83, 0.4); transform: scale(1); }
@@ -151,7 +162,7 @@ export default function Home() {
       }}>
         <button
           className="btn-jogar"
-          onClick={() => setShowIntroModal(true)}
+          onClick={() => { playSFX('ui_click'); crossfadeBGM('prologo', 1000); setShowIntroModal(true); }}
           style={{
             backgroundColor: '#00C853', color: '#1a1f4d', fontSize: '32px', fontWeight: '900',
             padding: '20px 80px', borderRadius: '20px', border: 'none', cursor: 'pointer',
@@ -180,6 +191,7 @@ export default function Home() {
         onComplete={() => {
           localStorage.setItem('hasPlayedBefore', 'true');
           setShowIntroModal(false);
+          stopBGM(600);
           navigate('/preparacao');
         }}
         onSkip={handleSkipIntro}

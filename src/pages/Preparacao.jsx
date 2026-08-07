@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { playBGM, stopBGM, playSFX } from '../audio/audioManager';
+import VolumeControl from '../components/VolumeControl';
 
 import imgLogo from '../assets/logo.png';
 import { bancoCasasVerdes, bancoCasasVermelhas } from '../game/gameData';
@@ -93,7 +95,7 @@ export default function Preparacao() {
                 return partida.tabuleiroId === 4 && rank <= 2;
             });
             if (wonLevel4) return true;
-        } catch (e) {}
+        } catch (e) { }
         return false;
     })();
 
@@ -103,6 +105,12 @@ export default function Preparacao() {
             setCelebrationStartWithDialogue(true);
             setMostrarCelebracao(true);
         }
+    }, []);
+
+    // BGM da tela de preparação
+    useEffect(() => {
+        playBGM('preparacao', { fadeIn: 1000 });
+        return () => { stopBGM(0); };
     }, []);
 
     useEffect(() => { localStorage.setItem('savedNomeJogador', nomeJogador); }, [nomeJogador]);
@@ -129,7 +137,9 @@ export default function Preparacao() {
             alert("Aviso: Por favor, selecione um avatar antes de iniciar!");
             return;
         }
+        playSFX('ui_click');
         setIsTransitioning(true);
+        stopBGM(1500);
         setTimeout(() => {
             navigate('/game', {
                 state: {
@@ -148,6 +158,7 @@ export default function Preparacao() {
 
         setTabuleiroSelecionado(novaFase);
         setAnimKey(prev => prev + 1);
+        playSFX('ui_click');
     };
 
     const handleVerificarCodigo = (e) => {
@@ -202,6 +213,9 @@ export default function Preparacao() {
 
     return (
         <div style={{ backgroundColor: '#0d1137', height: '100vh', width: '100vw', display: 'flex', flexDirection: 'column', color: '#fff', fontFamily: "'Segoe UI', sans-serif", overflow: 'hidden', position: 'relative' }}>
+
+            {/* Controle de Volume Flutuante */}
+            <VolumeControl />
 
             <style>{`
                 @keyframes fadeInOverlay { from { opacity: 0; } to { opacity: 1; } }
@@ -337,7 +351,7 @@ export default function Preparacao() {
 
             {/* MODAL FULLSCREEN DO GUIA DE SOBREVIVÊNCIA */}
             {modalDescoberta && (
-                <div onClick={() => setModalDescoberta(null)} style={{ position: 'absolute', top: 0, left: 0, width: '100vw', height: '100vh', backgroundColor: 'rgba(0,0,0,0.85)', zIndex: 5000, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', cursor: 'pointer' }}>
+                <div onClick={() => { playSFX('ui_fechar_modal'); setModalDescoberta(null); }} style={{ position: 'absolute', top: 0, left: 0, width: '100vw', height: '100vh', backgroundColor: 'rgba(0,0,0,0.85)', zIndex: 5000, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', cursor: 'pointer' }}>
                     <div onClick={(e) => e.stopPropagation()} style={{ display: 'flex', alignItems: 'center', gap: '40px', maxWidth: modalDescoberta.tipo === 'vermelho' ? '1400px' : '1200px', width: '95%', animation: 'scaleUp 0.3s cubic-bezier(0.25, 1, 0.5, 1)' }}>
                         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', flexShrink: 0 }}>
                             <img src={avatarSelecionado !== null ? AVATARES[avatarSelecionado] : AVATARES[0]} alt="Avatar" style={{ width: '220px', height: '220px', borderRadius: '50%', objectFit: 'cover', backgroundColor: '#fff', border: `8px solid ${modalDescoberta.tipo === 'verde' ? '#00C853' : '#F44336'}`, boxShadow: `0 0 40px ${modalDescoberta.tipo === 'verde' ? '#00C853' : '#F44336'}` }} />
@@ -347,7 +361,7 @@ export default function Preparacao() {
                             <div style={{ flex: 1, padding: '40px', display: 'flex', flexDirection: 'column', position: 'relative', alignItems: 'center' }}>
                                 <div style={{ backgroundColor: '#FFB300', color: '#1a1f4d', padding: '5px 15px', borderRadius: '20px', fontWeight: '900', fontSize: '14px', marginBottom: '20px', textTransform: 'uppercase' }}>DESCOBERTA DO GUIA</div>
                                 <h2 style={{ color: modalDescoberta.tipo === 'verde' ? '#00C853' : '#F44336', marginBottom: '20px', fontSize: '28px', textTransform: 'uppercase', textAlign: 'center', letterSpacing: '1px' }}>{modalDescoberta.titulo}</h2>
-                                { (modalDescoberta.tipo === 'verde' || modalDescoberta.tipo === 'vermelho') ? (
+                                {(modalDescoberta.tipo === 'verde' || modalDescoberta.tipo === 'vermelho') ? (
                                     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', margin: '20px 0', userSelect: 'none' }}>
                                         <span style={{ fontSize: '110px', letterSpacing: '12px', filter: 'drop-shadow(0 10px 15px rgba(0,0,0,0.3))' }}>
                                             {modalDescoberta.emojis || (modalDescoberta.tipo === 'verde' ? '🛡️✅' : '⚠️🚨')}
@@ -371,7 +385,7 @@ export default function Preparacao() {
                             </div>
                         )}
                     </div>
-                    <button onClick={() => setModalDescoberta(null)} style={{ marginTop: '40px', padding: '15px 40px', fontSize: '18px', fontWeight: 'bold', borderRadius: '10px', border: '2px solid #fff', backgroundColor: 'transparent', color: '#fff', cursor: 'pointer' }}>FECHAR (X)</button>
+                    <button onClick={() => { playSFX('ui_fechar_modal'); setModalDescoberta(null); }} style={{ marginTop: '40px', padding: '15px 40px', fontSize: '18px', fontWeight: 'bold', borderRadius: '10px', border: '2px solid #fff', backgroundColor: 'transparent', color: '#fff', cursor: 'pointer' }}>FECHAR (X)</button>
                 </div>
             )}
 
@@ -414,9 +428,11 @@ export default function Preparacao() {
                                     if (btn.id === 'codigos') {
                                         setModalSegredosAberto(true);
                                     } else if (btn.id === 'historico') {
+                                        playSFX('ui_click');
                                         setAbaAtiva('historico');
                                         setHistoricoPartidas(JSON.parse(localStorage.getItem('historicoPartidas')) || []);
                                     } else {
+                                        playSFX('ui_click');
                                         setAbaAtiva(btn.id);
                                     }
                                 }}
@@ -458,7 +474,7 @@ export default function Preparacao() {
 
                 {/* BOTÃO PERFIL / AVATAR (direita) */}
                 <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
-                    <button className="profile-nav-btn" onClick={() => setModalPerfilAberto(true)}>
+                    <button className="profile-nav-btn" onClick={() => { playSFX('ui_abrir_modal'); setModalPerfilAberto(true); }}>
                         <img
                             src={avatarSelecionado !== null ? AVATARES[avatarSelecionado] : AVATARES[0]}
                             alt="Avatar"
@@ -695,7 +711,7 @@ export default function Preparacao() {
                             const corBorda = isVerde ? '#00C853' : '#F44336';
                             if (foiDescoberta) {
                                 return (
-                                    <div key={index} onClick={() => setModalDescoberta(carta)} style={{ backgroundColor: '#1a1f4d', border: `3px solid ${corBorda}`, borderRadius: '15px', padding: '25px', display: 'flex', flexDirection: 'column', boxShadow: `0 10px 20px rgba(0,0,0,0.4)`, cursor: 'pointer', transition: 'transform 0.2s' }} onMouseOver={e => e.currentTarget.style.transform = 'scale(1.05)'} onMouseOut={e => e.currentTarget.style.transform = 'scale(1)'}>
+                                    <div key={index} onClick={() => { playSFX('ui_abrir_modal'); setModalDescoberta(carta); }} style={{ backgroundColor: '#1a1f4d', border: `3px solid ${corBorda}`, borderRadius: '15px', padding: '25px', display: 'flex', flexDirection: 'column', boxShadow: `0 10px 20px rgba(0,0,0,0.4)`, cursor: 'pointer', transition: 'transform 0.2s' }} onMouseOver={e => e.currentTarget.style.transform = 'scale(1.05)'} onMouseOut={e => e.currentTarget.style.transform = 'scale(1)'}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '15px' }}>
                                             <span style={{ fontSize: '30px' }}>{isVerde ? '🛡️' : '⚠️'}</span>
                                             <span style={{ backgroundColor: isVerde ? 'rgba(0, 200, 83, 0.2)' : 'rgba(244, 67, 54, 0.2)', color: corBorda, padding: '5px 10px', borderRadius: '8px', fontSize: '12px', fontWeight: 'bold', textTransform: 'uppercase' }}>{isVerde ? 'Boa Prática' : 'Ameaça'}</span>
@@ -749,7 +765,7 @@ export default function Preparacao() {
                                 return (
                                     <div
                                         key={partida.id}
-                                        onClick={() => setSelectedMatch(partida)}
+                                        onClick={() => { playSFX('ui_abrir_modal'); setSelectedMatch(partida); }}
                                         style={{
                                             backgroundColor: '#1a1f4d',
                                             border: `3px solid ${rankColor}`,
@@ -807,7 +823,7 @@ export default function Preparacao() {
                         estatisticas={selectedMatch.estatisticas}
                         rodadaAtual={selectedMatch.rodadaAtual}
                         estiloModal={{ opacity: 1, transform: 'scale(1)' }}
-                        onClose={() => setSelectedMatch(null)}
+                        onClose={() => { playSFX('ui_fechar_modal'); setSelectedMatch(null); }}
                     />
                 </div>
             )}
@@ -951,7 +967,7 @@ export default function Preparacao() {
                             </div>
                         </div>
 
-                        <button onClick={() => setModalPerfilAberto(false)} style={{ backgroundColor: '#00C853', color: '#1a1f4d', fontSize: '22px', fontWeight: '900', border: 'none', borderRadius: '12px', padding: '18px 40px', cursor: 'pointer', boxShadow: '0 6px 0 #009624', transition: 'all 0.2s', textTransform: 'uppercase', width: '100%' }}>
+                        <button onClick={() => { playSFX('ui_fechar_modal'); setModalPerfilAberto(false); }} style={{ backgroundColor: '#00C853', color: '#1a1f4d', fontSize: '22px', fontWeight: '900', border: 'none', borderRadius: '12px', padding: '18px 40px', cursor: 'pointer', boxShadow: '0 6px 0 #009624', transition: 'all 0.2s', textTransform: 'uppercase', width: '100%' }}>
                             SALVAR E FECHAR
                         </button>
                     </div>
@@ -973,10 +989,10 @@ export default function Preparacao() {
             )}
 
             {/* TELA DE CELEBRACAO FINAL */}
-            <CelebrationModal 
-                isOpen={mostrarCelebracao} 
+            <CelebrationModal
+                isOpen={mostrarCelebracao}
                 startWithDialogue={celebrationStartWithDialogue}
-                onClose={() => setMostrarCelebracao(false)} 
+                onClose={() => setMostrarCelebracao(false)}
             />
 
         </div>

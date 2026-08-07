@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { playSFX } from '../audio/audioManager';
 
 export default function RegrasModal({ isOpen, onClose, tabuleiroId }) {
     // Determina o número de páginas acessíveis com base no tabuleiro atual
@@ -11,6 +12,7 @@ export default function RegrasModal({ isOpen, onClose, tabuleiroId }) {
     // Quando abrir o modal, vai direto para a página do tabuleiro em que o jogador está
     useEffect(() => {
         if (isOpen) {
+            playSFX('ui_abrir_modal');
             if (tabuleiroId === 2) {
                 setPaginaAtual(2);
             } else if (tabuleiroId >= 3) {
@@ -53,7 +55,7 @@ export default function RegrasModal({ isOpen, onClose, tabuleiroId }) {
 
     return (
         <div 
-            onClick={onClose}
+            onClick={() => { playSFX('ui_fechar_modal'); onClose(); }}
             style={{
                 position: 'absolute',
                 top: 0,
@@ -330,7 +332,7 @@ export default function RegrasModal({ isOpen, onClose, tabuleiroId }) {
                         Página {paginaAtual} de {maxPaginasAcessiveis}
                     </div>
                     <div className="regras-cabecalho-direita">
-                        <button className="btn-close-regras" onClick={onClose}>Fechar &times;</button>
+                        <button className="btn-close-regras" onClick={() => { playSFX('ui_fechar_modal'); onClose(); }}>Fechar &times;</button>
                     </div>
                 </div>
 

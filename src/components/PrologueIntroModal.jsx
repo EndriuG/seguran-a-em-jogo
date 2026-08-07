@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import imgCody from '../assets/cody.png';
 import imgCatware from '../assets/catware.png';
 import { renderTextWithTooltips } from '../game/glossary';
+import { playSFX, playSFXWithFadeOut } from '../audio/audioManager';
 
 // Eagerly import all assets in the assets folder to allow dynamic expressions loading without compile errors
 const ASSETS = import.meta.glob('../assets/*', { eager: true });
@@ -115,6 +116,7 @@ export default function PrologueIntroModal({ isOpen, onComplete, onSkip, showSki
     if (step.glitch) {
       setShakeScreen(true);
       setIsGlitching(true);
+      playSFX('glitch');
       shakeTimer = setTimeout(() => {
         setShakeScreen(false);
         setIsGlitching(false);
@@ -132,6 +134,24 @@ export default function PrologueIntroModal({ isOpen, onComplete, onSkip, showSki
         return prev + nextChar;
       });
     }, 15);
+
+    // SFX de personagem no início de cada fala — SEMPRE toca (100%), combinando com StoryIntroModal
+    if (!step.glitch) {
+      const reacoes = step.reacoes || {};
+      if (step.speaker === 'cody') {
+        if (reacoes.cody === 'triste') {
+          playSFXWithFadeOut('choro_cachorro', 700, 300);
+        } else {
+          playSFX('latido');
+        }
+      } else if (step.speaker === 'catware') {
+        if (reacoes.catware === 'triste') {
+          playSFX('rosnado_gato');
+        } else {
+          playSFX('miado');
+        }
+      }
+    }
 
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
@@ -182,6 +202,7 @@ export default function PrologueIntroModal({ isOpen, onComplete, onSkip, showSki
       alert("Por favor, selecione um avatar!");
       return;
     }
+    playSFX('ui_click');
     localStorage.setItem('savedNomeJogador', nomeInput);
     localStorage.setItem('savedAvatarJogador', avatarInput.toString());
     setStepIndex(SCRIPT_PROLOGO.findIndex(s => s.texto && typeof s.texto === 'function'));

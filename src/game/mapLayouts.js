@@ -1,6 +1,6 @@
 const gerarMapaAcademico = () => {
   const layout = [
-    'inicio', 'vermelho', 'vermelho', 'vermelho', 'vermelho', 'vermelho', 'vermelho', 'laranja', 'branco', 'branco',
+    'inicio', 'branco', 'verde', 'branco', 'branco', 'verde', 'branco', 'laranja', 'branco', 'branco',
     'verde', 'branco', 'branco', 'vermelho', 'laranja', 'branco', 'verde', 'branco', 'vermelho', 'laranja', 'branco',
     'branco', 'vermelho', 'branco', 'verde', 'vermelho', 'laranja', 'vermelho', 'branco', 'laranja', 'vermelho', 'fim'
   ];

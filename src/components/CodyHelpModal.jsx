@@ -1,13 +1,17 @@
 import React, { useState } from 'react';
 import imgCody from '../assets/cody.png';
+import { playSFX } from '../audio/audioManager';
 
 export default function CodyHelpModal({ isOpen, onClose, onSelect, usosRestantes, usedCards = [] }) {
     const [cartaSelecionada, setCartaSelecionada] = useState(null); // 'escudo' | 'impulso' | null
 
     if (!isOpen) return null;
 
+    // SFX ao abrir não precisa aqui pois é chamado de Game.jsx — mas podemos tocar no card click
+
     const handleCardClick = (tipo) => {
         if (cartaSelecionada !== null || usedCards.includes(tipo)) return; // Bloqueia cliques múltiplos ou se já foi usada
+        playSFX('escolha_carta');
         setCartaSelecionada(tipo);
         
         // Espera 2 segundos de animação antes de enviar a escolha para o fluxo principal

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { playSFX } from '../audio/audioManager';
 
 export default function PainelAcoes({
     isRolling, textoDado, isRodadaGlobal, isPlayerTurn, isSegurancaAtiva, 
@@ -122,7 +123,7 @@ export default function PainelAcoes({
 
             <div style={{ flex: 1, display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: '15px' }}>
               <button onClick={onOpenRegras} className="btn-hud-small" style={{ backgroundColor: '#ffffff', color: '#000000' }}>Consultar Regras</button>
-              <button onClick={() => setMostrarConfirmacaoSair(true)} className="btn-hud-small" style={{ backgroundColor: 'transparent', color: '#F44336', border: '2px solid #F44336' }}>Desistir da Partida</button>
+              <button onClick={() => { playSFX('ui_abrir_modal'); setMostrarConfirmacaoSair(true); }} className="btn-hud-small" style={{ backgroundColor: 'transparent', color: '#F44336', border: '2px solid #F44336' }}>Desistir da Partida</button>
             </div>
         </div>
     );

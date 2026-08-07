@@ -6,6 +6,7 @@ import imgCatware from '../assets/catware.png';
 import imgCatwareFeliz from '../assets/catware_feliz.png';
 import imgCatwareTriste from '../assets/catware_triste.png';
 import { renderTextWithTooltips } from '../game/glossary';
+import { playSFX, playSFXWithFadeOut } from '../audio/audioManager';
 
 export default function StoryIntroModal({ isOpen, onComplete, jogadorAvatar, jogadorAvatarObj, nomeJogador, botsAvatares, nomesBots, tabuleiroId }) {
 
@@ -106,6 +107,22 @@ export default function StoryIntroModal({ isOpen, onComplete, jogadorAvatar, jog
         return prev + nextChar;
       });
     }, 20); // 20ms per character
+
+    // SFX de personagem no início de cada fala — SEMPRE toca (100%)
+    const reacoes = linha.reacoes || {};
+    if (linha.speaker === 'cody') {
+      if (reacoes.cody === 'triste') {
+        playSFXWithFadeOut('choro_cachorro', 700, 300);
+      } else {
+        playSFX('latido');
+      }
+    } else if (linha.speaker === 'catware') {
+      if (reacoes.catware === 'triste') {
+        playSFX('rosnado_gato');
+      } else {
+        playSFX('miado');
+      }
+    }
 
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
